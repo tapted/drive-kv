@@ -1,0 +1,108 @@
+import { BlobManager } from './blobs/manager.js';
+import { DriveAuthManager } from './drive/auth.js';
+import { DriveApiClient } from './drive/client.js';
+import { GooglePickerHelper } from './drive/picker.js';
+import { OpfsStorage } from './storage/opfs.js';
+import { SyncEngine } from './sync/engine.js';
+import { HybridLogicalClock } from './sync/hlc.js';
+import type {
+  CollectionDef,
+  CollectionHandle,
+  DriveStore,
+  DriveStoreConfig,
+  InferRecord,
+} from './types.js';
+import type { z } from 'zod';
+
+export { defineCollection, FileRefSchema, makeDeepPassthrough, RecordEnvelopeSchema } from './schema/registry.js';
+export { decodeSnapshot, encodeSnapshot } from './schema/codec.js';
+export { compareHlc, formatHlc, HybridLogicalClock, parseHlc } from './sync/hlc.js';
+export { materializeLiveRecords, mergeSnapshotRecords, pruneExpiredTombstones } from './sync/merge.js';
+export type * from './types.js';
+
+interface DeviceMeta {
+  deviceId: string;
+}
+
+const DEVICE_META_PATH = ['meta', 'device.json'] as const;
+
+/**
+ * Instantiates a zero-backend `DriveStore` backed by local OPFS and Google Drive
+ * `appDataFolder` + `drive.file` Picker integration.
+ */
+export function createDriveStore(config: DriveStoreConfig): DriveStore {
+  const opfs = new OpfsStorage(config.opfsNamespace ?? 'drive-kv');
+  const auth = new DriveAuthManager(config.clientId);
+  const drive = new DriveApiClient(auth);
+  const picker = new GooglePickerHelper(auth, config.apiKey, config.appId);
+
+  let engine: SyncEngine | null = null;
+  let blobManager: BlobManager | null = null;
+  let initPromise: Promise<void> | null = null;
+
+  const ensureInitialized = (): { engine: SyncEngine; blobs: BlobManager } => {
+    if (!engine || !blobManager) {
+      throw new Error('DriveStore has not been initialized. Call `await store.init()` first.');
+    }
+    return { engine, blobs: blobManager };
+  };
+
+  return {
+    async init(): Promise<void> {
+      if (initPromise) return initPromise;
+
+      initPromise = (async () => {
+        let deviceMeta = await opfs.readJson<DeviceMeta>(DEVICE_META_PATH);
+        if (!deviceMeta?.deviceId) {
+          deviceMeta = { deviceId: `dev_${crypto.randomUUID().slice(0, 8)}` };
+          await opfs.writeJsonAtomic(DEVICE_META_PATH, deviceMeta);
+        }
+
+        const hlc = new HybridLogicalClock(deviceMeta.deviceId);
+        blobManager = new BlobManager(
+          opfs,
+          drive,
+          deviceMeta.deviceId,
+          config.maxBlobCacheBytes ?? 50 * 1024 * 1024,
+        );
+        engine = new SyncEngine(
+          opfs,
+          drive,
+          blobManager,
+          hlc,
+          config.collections,
+          config.syncDebounceMs ?? 2000,
+        );
+
+        await engine.init();
+      })();
+
+      return initPromise;
+    },
+
+    signIn: () => auth.signIn(),
+    signOut: () => auth.signOut(),
+    getAuthState: () => auth.getState(),
+    onAuthChange: (cb) => auth.subscribe(cb),
+
+    collection<TDef extends CollectionDef<z.ZodRawShape>>(
+      def: TDef,
+    ): CollectionHandle<InferRecord<TDef>> {
+      return ensureInitialized().engine.getCollection<InferRecord<TDef>>(def.name);
+    },
+
+    syncCollection: (name) => ensureInitialized().engine.syncCollection(name),
+    syncAll: () => ensureInitialized().engine.syncAll(),
+    getSyncStatus: () => ensureInitialized().engine.getStatus(),
+    onSyncStateChange: (cb) => ensureInitialized().engine.onStatusChange(cb),
+
+    attachOwnedBlob: (collection, file, onProgress) =>
+      ensureInitialized().blobs.attachOwnedBlob(collection, file, onProgress),
+
+    pickExternalFile: (options) => picker.pickFile(options),
+
+    openFileInNewTab: (ref) => ensureInitialized().blobs.openFileInNewTab(ref),
+
+    getBlobUrl: (ref) => ensureInitialized().blobs.getBlobUrl(ref),
+  };
+}

@@ -1,0 +1,37 @@
+{
+  "name": "drive-kv",
+  "version": "0.1.0",
+  "description": "Zero-backend, offline-first PWA storage and sync library backed by OPFS, gzipped JSON, and Google Drive appDataFolder.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "peerDependencies": {
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "zod": "^3.23.8"
+  },
+  "keywords": [
+    "pwa",
+    "google-drive",
+    "opfs",
+    "offline-first",
+    "sync",
+    "crdt",
+    "hlc",
+    "zod"
+  ],
+  "license": "MIT"
+}
