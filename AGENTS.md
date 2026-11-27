@@ -118,24 +118,25 @@ await books.batch([
 ]);
 ```
 
-**React 19 integration:** Because `getAll()` returns a referentially stable array and `subscribe(cb)` returns an unsubscribe function, bind directly with `useSyncExternalStore`:
+**React integration:** Import `useCollection`, `useAuthState`, and `useSyncStatus` directly from `drive-kv/react/hooks` (built on `useSyncExternalStore` against `CollectionHandle.getAll()`'s referentially stable snapshot array).
 
-```ts
-export function useCollection<TDef extends CollectionDef<z.ZodRawShape>>(
-  store: DriveStore,
-  def: TDef,
-): readonly InferRecord<TDef>[] {
-  const handle = store.collection(def);
-  return useSyncExternalStore(
-    (onChange) => handle.subscribe(onChange),
-    () => handle.getAll(),
-  );
-}
-```
+### 4. Reusable React UI (`ui/react/` — `drive-kv/react`)
 
-Similarly, bind `store.onAuthChange` + `store.getAuthState` and `store.onSyncStateChange` + `store.getSyncStatus` with `useSyncExternalStore`.
+`ui/react/` ships optional, zero-dependency React bindings (no icon library or CSS framework required; uses inline SVGs and scoped `.dkv-*` classes). Core `src/` remains 100% framework-agnostic (`react` is an optional `peerDependency`).
 
-### 4. Google Drive Auth, Sync, and Attachments
+- **Subpath exports:**
+  - `drive-kv/react` — re-exports all hooks and components
+  - `drive-kv/react/hooks` — `useCollection(store, def)`, `useAuthState(store)`, `useSyncStatus(store)`
+  - `drive-kv/react/components` — drop-in components:
+    - `<SyncStatusBadge store={store} hydrationMs={ms} onClick={...} />` — compact header strip showing OPFS hydration latency, online/offline state, auth status, dirty collection count, and sync spinner.
+    - `<DriveSyncPanel store={store} collections={[Books]} />` & `<DriveSyncDrawer open={...} onClose={...} store={store} collections={[Books]} />` — Google Drive sign-in/out, `syncAll()` + per-collection sync buttons, and `SyncReport` log. Omit `config` / `onSaveConfig` for production apps with fixed build-time credentials; pass `config`, `onSaveConfig`, and `showSetupGuide` for dev/demo apps that edit credentials at runtime.
+    - `<OpfsInspector collections={[Books]} opfsNamespace="drive-kv" />` — live read-only OPFS file tree, gzip compression savings, `meta/device.json` & `meta/sync-state.json`, and decoded records with `_hlc` timestamps and `_deleted` tombstones.
+    - `<FileAttachmentPicker store={store} collection="books" value={ref} onChange={setRef} />` & `<FileRefBadge store={store} fileRef={ref} />` — resumable owned blob upload with progress bar + Google Picker `drive.file` selection + inline preview/open-in-tab.
+  - `drive-kv/react/styles.css` — optional stylesheet using `--dkv-*` CSS custom properties for theming (override `:root { --dkv-accent: ... }` or omit the CSS import for headless/custom styling).
+
+See [`ui/react/README.md`](./ui/react/README.md) for full prop tables and examples.
+
+### 5. Google Drive Auth, Sync, and Attachments
 
 - **Auth:** `store.signIn()` (interactive GIS popup requesting `drive.appdata` + `drive.file`), `store.signOut()` (revokes token), `store.getAuthState()`, `store.onAuthChange(cb)`.
 - **Sync:** `store.syncCollection(name)` -> `CollectionSyncReport`, `store.syncAll()` -> `SyncReport`, `store.getSyncStatus()`, `store.onSyncStateChange(cb)`.
@@ -143,7 +144,7 @@ Similarly, bind `store.onAuthChange` + `store.getAuthState` and `store.onSyncSta
 - **External Drive files (Picker / `drive.file`):** `await store.pickExternalFile({ mimeTypes, title })` opens Google Picker (requires `apiKey` in config) and returns `FileRef` (`source: 'external'`) or `null` if cancelled.
 - **Viewing files:** `await store.getBlobUrl(ref)` returns an Object URL (for `appdata`, served from OPFS LRU cache or downloaded from Drive) or `webViewLink` (for `external`). `await store.openFileInNewTab(ref)` opens it in a new tab.
 
-### 5. Low-Level Pure Primitives (Useful for Testing & Simulators)
+### 6. Low-Level Pure Primitives (Useful for Testing & Simulators)
 
 Directly exported from `drive-kv` without needing OPFS or Drive:
 
@@ -168,5 +169,13 @@ Directly exported from `drive-kv` without needing OPFS or Drive:
    - Chromium throws `A FileSystemHandle cannot be moved to a destination which is locked` if two concurrent writes move onto the same OPFS file. Keep all atomic writes going through `OpfsStorage.writeBytesAtomic`.
 4. **Testing OPFS Requires a Real Browser:**
    - `navigator.storage.getDirectory()`, `FileSystemFileHandle.move()`, `navigator.locks`, and `CompressionStream('gzip')` are real browser APIs that jsdom/happy-dom do not faithfully emulate. Use Playwright (`npm --prefix examples/folio-vault run test:e2e`) for end-to-end verification of OPFS persistence and `<StrictMode>` cold starts.
-5. **Submodule / Local Alias Pattern:**
-   - `package.json` exports `./src/index.ts` directly. Bundler apps (like `examples/folio-vault`) can alias `'drive-kv'` to `src/index.ts` in both `tsconfig.json` and `vite.config.ts` for instant HMR against library source changes.
+5. **Git Submodule Integration (Core + `ui/react`):**
+   - `package.json` exports TypeScript source directly (`./src/index.ts`, `./ui/react/index.ts`, etc.). When pulling `drive-kv` in as a git submodule (e.g. `packages/drive-kv`), configure both `tsconfig.json` and `vite.config.ts`:
+     - **`tsconfig.json` `paths`:** map `drive-kv`, `drive-kv/react`, `drive-kv/react/hooks`, `drive-kv/react/components`, and `drive-kv/react/styles.css` to their corresponding files under `packages/drive-kv/`.
+     - **`vite.config.ts` `resolve`:** list the more-specific `drive-kv/react/*` aliases **before** `drive-kv` so prefix matching resolves them first, and **include `dedupe: ['react', 'react-dom']`**. Without `dedupe` in Vite 8, files under `ui/react/` fail to resolve `react` / `react/jsx-runtime` because `react` is an optional peer dependency not installed in the submodule's own `node_modules/`.
+     - **TypeScript 7 CSS side-effect imports:** TS 7 enables `noUncheckedSideEffectImports` by default; include `/// <reference types="vite/client" />` in `src/vite-env.d.ts` so `import 'drive-kv/react/styles.css'` typechecks.
+6. **Dependencies, TypeScript 7, and ESLint Conventions:**
+   - **Peer dependencies:** `zod` (`^4.6.7`, required) and `react` (`^18 || ^19`, optional via `peerDependenciesMeta`).
+   - **Side-by-side TS 7 + TS 6 at root:** `package.json` uses `"@typescript/native": "npm:typescript@^7.0.2"` (so `tsc` runs the native TS 7 compiler) alongside `"typescript": "npm:typescript@^6.0.0"` (so `typescript-eslint` has the JS compiler API until TS 7.1+ support lands).
+   - **ESLint rules (`eslint.config.js`):** Enforces extensionless relative imports/exports across `src/`, `ui/`, and `examples/` (no `.js`/`.ts`/`.tsx` suffixes), forbids importing `react`/`react-dom` inside `src/`, and enables `eslint-plugin-react-hooks` for `ui/react/` and `examples/`.
+   - **Windows + Vite 8 / Rolldown:** Use official MSVC Windows Node.js (`node_target_type: "executable"`), not MSYS2/MinGW Node.js (`shared_library`), since Rolldown only publishes `win32-x64-msvc` native bindings on Windows.
