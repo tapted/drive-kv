@@ -11,7 +11,7 @@ interface MovableFileHandle extends FileSystemFileHandle {
 export class OpfsStorage {
   private rootPromise: Promise<FileSystemDirectoryHandle> | null = null;
 
-  constructor(private readonly namespace: string = 'drive-kv') {}
+  constructor(private readonly namespace: string = 'drive-kv') { }
 
   private async getRoot(): Promise<FileSystemDirectoryHandle> {
     if (!this.rootPromise) {
@@ -59,8 +59,9 @@ export class OpfsStorage {
     })) as MovableFileHandle;
 
     try {
+      const chunk = bytes as Uint8Array<ArrayBuffer>;
       const writable = await tempHandle.createWritable();
-      await writable.write(bytes);
+      await writable.write(chunk);
       await writable.close();
 
       if (typeof tempHandle.move === 'function') {
@@ -69,7 +70,7 @@ export class OpfsStorage {
         // Fallback for browsers without FileSystemFileHandle.move()
         const targetHandle = await dir.getFileHandle(fileName, { create: true });
         const targetWritable = await targetHandle.createWritable();
-        await targetWritable.write(bytes);
+        await targetWritable.write(chunk);
         await targetWritable.close();
         await dir.removeEntry(tempName);
       }

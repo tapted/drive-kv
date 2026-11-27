@@ -4,30 +4,32 @@ import type { DriveAuthManager } from './auth.js';
 const GAPI_SCRIPT_URL = 'https://apis.google.com/js/api.js';
 
 declare global {
+  interface GoogleNamespace {
+    picker?: {
+      Action: { PICKED: string; CANCEL: string };
+      ViewId: { DOCS: string };
+      Feature: { NAV_HIDDEN: string };
+      DocsView: new (viewId?: string) => {
+        setMimeTypes(mimeTypes: string): unknown;
+        setIncludeFolders(include: boolean): unknown;
+      };
+      PickerBuilder: new () => {
+        setAppId(appId: string): unknown;
+        setOAuthToken(token: string): unknown;
+        setDeveloperKey(key: string): unknown;
+        setTitle(title: string): unknown;
+        addView(view: unknown): unknown;
+        setCallback(cb: (data: PickerCallbackData) => void): unknown;
+        build(): { setVisible(visible: boolean): void };
+      };
+    };
+  }
+
   interface Window {
     gapi?: {
       load(api: string, callback: () => void): void;
     };
-    google?: {
-      picker?: {
-        Action: { PICKED: string; CANCEL: string };
-        ViewId: { DOCS: string };
-        Feature: { NAV_HIDDEN: string };
-        DocsView: new (viewId?: string) => {
-          setMimeTypes(mimeTypes: string): unknown;
-          setIncludeFolders(include: boolean): unknown;
-        };
-        PickerBuilder: new () => {
-          setAppId(appId: string): unknown;
-          setOAuthToken(token: string): unknown;
-          setDeveloperKey(key: string): unknown;
-          setTitle(title: string): unknown;
-          addView(view: unknown): unknown;
-          setCallback(cb: (data: PickerCallbackData) => void): unknown;
-          build(): { setVisible(visible: boolean): void };
-        };
-      };
-    };
+    google?: GoogleNamespace;
   }
 }
 
@@ -93,7 +95,7 @@ export class GooglePickerHelper {
     private readonly auth: DriveAuthManager,
     private readonly apiKey?: string,
     private readonly appId?: string,
-  ) {}
+  ) { }
 
   async pickFile(options: { mimeTypes?: string[]; title?: string } = {}): Promise<FileRef | null> {
     if (!this.apiKey) {

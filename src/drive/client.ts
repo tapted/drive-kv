@@ -34,7 +34,7 @@ export class DriveApiError extends Error {
  * - Chunked `resumable` uploads for multi-MB PDF blobs
  */
 export class DriveApiClient {
-  constructor(private readonly auth: DriveAuthManager) {}
+  constructor(private readonly auth: DriveAuthManager) { }
 
   private async authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
     const token = await this.auth.getValidToken({ interactive: false, allowSilentRefresh: true });
@@ -108,14 +108,14 @@ export class DriveApiClient {
 
     const preamble = new TextEncoder().encode(
       `--${boundary}\r\n` +
-        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-        `${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\n` +
-        `Content-Type: ${params.mimeType}\r\n\r\n`,
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\n` +
+      `Content-Type: ${params.mimeType}\r\n\r\n`,
     );
     const epilogue = new TextEncoder().encode(`\r\n--${boundary}--`);
 
-    const body = new Blob([preamble, params.bytes, epilogue]);
+    const body = new Blob([preamble, params.bytes as Uint8Array<ArrayBuffer>, epilogue]);
     const url = `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name,size,modifiedTime,md5Checksum,appProperties`;
 
     const res = await this.authorizedFetch(url, {

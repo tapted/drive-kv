@@ -40,7 +40,7 @@ export class BlobManager {
     private readonly drive: DriveApiClient,
     private readonly deviceId: string,
     private readonly maxCacheBytes: number = 50 * 1024 * 1024,
-  ) {}
+  ) { }
 
   async attachOwnedBlob(
     collection: string,
@@ -103,7 +103,9 @@ export class BlobManager {
     }
 
     const bytes = await this.getBlobBytes(ref);
-    const url = URL.createObjectURL(new Blob([bytes], { type: ref.mimeType }));
+    const url = URL.createObjectURL(
+      new Blob([bytes as Uint8Array<ArrayBuffer>], { type: ref.mimeType }),
+    );
     this.objectUrls.set(ref.fileId, url);
     return url;
   }

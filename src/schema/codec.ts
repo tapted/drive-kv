@@ -62,7 +62,7 @@ export async function decodeSnapshot<T>(
   def: CollectionDef<z.ZodRawShape>,
   bytes: Uint8Array,
 ): Promise<SnapshotEnvelope<T>> {
-  const stream = new Blob([bytes])
+  const stream = new Blob([bytes as Uint8Array<ArrayBuffer>])
     .stream()
     .pipeThrough(new DecompressionStream('gzip'));
 

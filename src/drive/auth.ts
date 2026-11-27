@@ -18,20 +18,22 @@ interface GisTokenClient {
 }
 
 declare global {
-  interface Window {
-    google?: {
-      accounts?: {
-        oauth2?: {
-          initTokenClient(config: {
-            client_id: string;
-            scope: string;
-            callback: (response: GisTokenResponse) => void;
-            error_callback?: (error: { type: string; message?: string }) => void;
-          }): GisTokenClient;
-          revoke(token: string, done?: () => void): void;
-        };
+  interface GoogleNamespace {
+    accounts?: {
+      oauth2?: {
+        initTokenClient(config: {
+          client_id: string;
+          scope: string;
+          callback: (response: GisTokenResponse) => void;
+          error_callback?: (error: { type: string; message?: string }) => void;
+        }): GisTokenClient;
+        revoke(token: string, done?: () => void): void;
       };
     };
+  }
+
+  interface Window {
+    google?: GoogleNamespace;
   }
 }
 
@@ -79,7 +81,7 @@ export class DriveAuthManager {
   private readonly listeners = new Set<(state: AuthState) => void>();
   private inFlightRequest: Promise<string> | null = null;
 
-  constructor(private readonly clientId: string) {}
+  constructor(private readonly clientId: string) { }
 
   getState(): AuthState {
     return this.state;
