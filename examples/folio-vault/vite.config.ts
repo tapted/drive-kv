@@ -9,6 +9,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 export default defineConfig({
   plugins: [react()],
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       'drive-kv/react/styles.css': path.resolve(repoRoot, 'ui/react/styles.css'),
       'drive-kv/react/hooks': path.resolve(repoRoot, 'ui/react/hooks/index.ts'),

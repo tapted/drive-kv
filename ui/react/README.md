@@ -47,6 +47,7 @@ If you consume `drive-kv` as a **git submodule** (e.g. `packages/drive-kv`), add
 ```ts
 // vite.config.ts
 resolve: {
+  dedupe: ['react', 'react-dom'], // Required in Vite 8 so `ui/react` resolves React from your app
   alias: {
     'drive-kv/react/styles.css': path.resolve(driveKvRoot, 'ui/react/styles.css'),
     'drive-kv/react/hooks': path.resolve(driveKvRoot, 'ui/react/hooks/index.ts'),
