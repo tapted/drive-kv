@@ -95,7 +95,7 @@ export class GooglePickerHelper {
     private readonly auth: DriveAuthManager,
     private readonly apiKey?: string,
     private readonly appId?: string,
-  ) { }
+  ) {}
 
   async pickFile(options: { mimeTypes?: string[]; title?: string } = {}): Promise<FileRef | null> {
     if (!this.apiKey) {
@@ -139,7 +139,8 @@ export class GooglePickerHelper {
             fileId: doc.id,
             name: doc.name,
             mimeType: doc.mimeType,
-            webViewLink: doc.url ?? `https://drive.google.com/file/d/${encodeURIComponent(doc.id)}/view`,
+            webViewLink:
+              doc.url ?? `https://drive.google.com/file/d/${encodeURIComponent(doc.id)}/view`,
           });
         }
       });

@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "format": "prettier --write --config ../../.prettierrc.json --ignore-path ../../.prettierignore .",
+    "format:check": "prettier --check --config ../../.prettierrc.json --ignore-path ../../.prettierignore ."
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

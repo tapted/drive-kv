@@ -46,9 +46,7 @@ export async function encodeSnapshot<T>(
   };
 
   const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
-  const stream = new Blob([jsonBytes])
-    .stream()
-    .pipeThrough(new CompressionStream('gzip'));
+  const stream = new Blob([jsonBytes]).stream().pipeThrough(new CompressionStream('gzip'));
 
   const buffer = await new Response(stream).arrayBuffer();
   return new Uint8Array(buffer);
@@ -76,9 +74,7 @@ export async function decodeSnapshot<T>(
     );
   }
 
-  const records = header.records.map(
-    (item) => def.storedSchema.parse(item) as StoredRecord<T>,
-  );
+  const records = header.records.map((item) => def.storedSchema.parse(item) as StoredRecord<T>);
 
   return {
     format: 'drive-kv-snapshot',

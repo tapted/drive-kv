@@ -13,13 +13,15 @@ interface MovableFileHandle extends FileSystemFileHandle {
 export class OpfsStorage {
   private rootPromise: Promise<FileSystemDirectoryHandle> | null = null;
 
-  constructor(private readonly namespace: string = 'drive-kv') { }
+  constructor(private readonly namespace: string = 'drive-kv') {}
 
   private async getRoot(): Promise<FileSystemDirectoryHandle> {
     if (!this.rootPromise) {
       this.rootPromise = (async () => {
         if (typeof navigator === 'undefined' || !navigator.storage?.getDirectory) {
-          throw new Error('Origin Private File System (OPFS) is not supported in this environment.');
+          throw new Error(
+            'Origin Private File System (OPFS) is not supported in this environment.',
+          );
         }
         const opfsRoot = await navigator.storage.getDirectory();
         return opfsRoot.getDirectoryHandle(this.namespace, { create: true });

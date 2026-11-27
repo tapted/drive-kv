@@ -81,7 +81,7 @@ export class DriveAuthManager {
   private readonly listeners = new Set<(state: AuthState) => void>();
   private inFlightRequest: Promise<string> | null = null;
 
-  constructor(private readonly clientId: string) { }
+  constructor(private readonly clientId: string) {}
 
   getState(): AuthState {
     return this.state;
@@ -123,7 +123,9 @@ export class DriveAuthManager {
    * `allowSilentRefresh` is true, or opens an interactive consent/chooser popup
    * if `interactive` is true.
    */
-  async getValidToken(options: { interactive?: boolean; allowSilentRefresh?: boolean } = {}): Promise<string> {
+  async getValidToken(
+    options: { interactive?: boolean; allowSilentRefresh?: boolean } = {},
+  ): Promise<string> {
     const { interactive = false, allowSilentRefresh = true } = options;
     const safetyMarginMs = 60_000;
 
@@ -164,7 +166,9 @@ export class DriveAuthManager {
               if (this.state.status === 'ready') {
                 this.setState({ status: 'expired', email: this.state.email });
               }
-              reject(new Error(resp.error_description ?? resp.error ?? 'OAuth token request failed.'));
+              reject(
+                new Error(resp.error_description ?? resp.error ?? 'OAuth token request failed.'),
+              );
               return;
             }
             const ttlSec = resp.expires_in ?? 3500;

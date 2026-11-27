@@ -40,7 +40,7 @@ export class BlobManager {
     private readonly drive: DriveApiClient,
     private readonly deviceId: string,
     private readonly maxCacheBytes: number = 50 * 1024 * 1024,
-  ) { }
+  ) {}
 
   async attachOwnedBlob(
     collection: string,
@@ -115,7 +115,10 @@ export class BlobManager {
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
-  async gcOrphanedBlobs(collection: string, referencedFileIds: ReadonlySet<string>): Promise<number> {
+  async gcOrphanedBlobs(
+    collection: string,
+    referencedFileIds: ReadonlySet<string>,
+  ): Promise<number> {
     const query = [
       `appProperties has { key='lib' and value='drive-kv' }`,
       `and appProperties has { key='kind' and value='blob' }`,

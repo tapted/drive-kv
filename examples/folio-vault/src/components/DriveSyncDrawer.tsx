@@ -11,12 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DriveStore } from 'drive-kv';
-import {
-  useAuthState,
-  useSyncStatus,
-  type StoredDriveConfig,
-  type SyncLogEntry,
-} from '../store';
+import { useAuthState, useSyncStatus, type StoredDriveConfig, type SyncLogEntry } from '../store';
 
 interface DriveSyncDrawerProps {
   open: boolean;
@@ -157,7 +152,14 @@ export function DriveSyncDrawer({
 
         {/* Auth & Sync Controls */}
         <div className="card card-padded" style={{ background: 'var(--bg)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 10,
+            }}
+          >
             <span style={{ fontWeight: 600, fontSize: 13 }}>Session &amp; Sync Status</span>
             <span
               className={`pill ${
@@ -172,7 +174,10 @@ export function DriveSyncDrawer({
             </span>
           </div>
 
-          <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginBottom: 12 }}>
+          <div
+            className="mono"
+            style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginBottom: 12 }}
+          >
             <div>sync.state: {syncStatus.state}</div>
             <div>lastSyncedAt: {syncStatus.lastSyncedAt ?? 'never'}</div>
             <div>
@@ -181,7 +186,9 @@ export function DriveSyncDrawer({
                 ? syncStatus.pendingCollections.join(', ')
                 : 'none'}
             </div>
-            {syncStatus.error && <div style={{ color: 'var(--rose)' }}>error: {syncStatus.error}</div>}
+            {syncStatus.error && (
+              <div style={{ color: 'var(--rose)' }}>error: {syncStatus.error}</div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -191,7 +198,12 @@ export function DriveSyncDrawer({
                 Sign Out
               </button>
             ) : (
-              <button type="button" className="btn btn-sm btn-primary" onClick={handleSignIn} disabled={busy}>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={handleSignIn}
+                disabled={busy}
+              >
                 <LogIn size={13} />
                 Sign In with Google
               </button>
@@ -227,7 +239,9 @@ export function DriveSyncDrawer({
 
         {/* Credentials Form */}
         <form className="card card-padded form-grid" onSubmit={handleApplyConfig}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13 }}>
+          <div
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13 }}
+          >
             <Settings size={14} />
             DriveStoreConfig (persisted in localStorage)
           </div>
@@ -274,7 +288,9 @@ export function DriveSyncDrawer({
                 min={200}
                 className="input mono"
                 value={draft.syncDebounceMs}
-                onChange={(e) => setDraft({ ...draft, syncDebounceMs: Number(e.target.value) || 2000 })}
+                onChange={(e) =>
+                  setDraft({ ...draft, syncDebounceMs: Number(e.target.value) || 2000 })
+                }
               />
             </div>
             <div className="field">
@@ -284,7 +300,9 @@ export function DriveSyncDrawer({
                 min={1}
                 className="input mono"
                 value={draft.maxBlobCacheMb}
-                onChange={(e) => setDraft({ ...draft, maxBlobCacheMb: Number(e.target.value) || 50 })}
+                onChange={(e) =>
+                  setDraft({ ...draft, maxBlobCacheMb: Number(e.target.value) || 50 })
+                }
               />
             </div>
           </div>
@@ -329,10 +347,22 @@ export function DriveSyncDrawer({
             How to get free Google Cloud OAuth &amp; Picker credentials
           </summary>
           <ol style={{ paddingLeft: 18, marginTop: 8, lineHeight: 1.6 }}>
-            <li>Open Google Cloud Console and enable the <strong>Google Drive API</strong> (and <strong>Google Picker API</strong> if testing external file links).</li>
-            <li>Configure OAuth Consent Screen (External → add your email as a Test User). Only non-restricted scopes (<span className="mono">drive.appdata</span> &amp; <span className="mono">drive.file</span>) are requested.</li>
-            <li>Create an <strong>OAuth 2.0 Web Client ID</strong> with Authorized JavaScript Origin <span className="mono">http://localhost:5173</span>.</li>
-            <li>Paste the Client ID (and optional API Key + Project Number) above and click Sign In!</li>
+            <li>
+              Open Google Cloud Console and enable the <strong>Google Drive API</strong> (and{' '}
+              <strong>Google Picker API</strong> if testing external file links).
+            </li>
+            <li>
+              Configure OAuth Consent Screen (External → add your email as a Test User). Only
+              non-restricted scopes (<span className="mono">drive.appdata</span> &amp;{' '}
+              <span className="mono">drive.file</span>) are requested.
+            </li>
+            <li>
+              Create an <strong>OAuth 2.0 Web Client ID</strong> with Authorized JavaScript Origin{' '}
+              <span className="mono">http://localhost:5173</span>.
+            </li>
+            <li>
+              Paste the Client ID (and optional API Key + Project Number) above and click Sign In!
+            </li>
           </ol>
         </details>
       </div>

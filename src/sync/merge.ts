@@ -73,9 +73,7 @@ export function pruneExpiredTombstones<T>(
  * Materializes clean application-level records (excluding tombstones and
  * stripping internal `_hlc` / `_deleted` fields).
  */
-export function materializeLiveRecords<T>(
-  records: ReadonlyMap<string, StoredRecord<T>>,
-): T[] {
+export function materializeLiveRecords<T>(records: ReadonlyMap<string, StoredRecord<T>>): T[] {
   const result: T[] = [];
   for (const rec of records.values()) {
     if (rec._deleted) continue;

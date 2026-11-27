@@ -137,8 +137,8 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
           <h1 className="section-title">OPFS &amp; Wire-Format Inspector</h1>
           <p className="section-desc">
             Direct read-only view of <span className="mono">opfs://{opfsNamespace}/</span> showing
-            gzipped <span className="mono">head.json.gz</span> snapshots, HLC envelopes, and deletion
-            tombstones.
+            gzipped <span className="mono">head.json.gz</span> snapshots, HLC envelopes, and
+            deletion tombstones.
           </p>
         </div>
 
@@ -147,7 +147,12 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
             <RotateCcw size={14} />
             Reload to Test Cold Start
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => void inspect()} disabled={loading}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void inspect()}
+            disabled={loading}
+          >
             <RefreshCw size={14} className={loading ? 'spin' : ''} />
             Refresh OPFS
           </button>
@@ -182,7 +187,15 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
 
       <div className="lab-split" style={{ marginBottom: 20 }}>
         <div className="card card-padded">
-          <h3 style={{ margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 7, fontSize: 15 }}>
+          <h3
+            style={{
+              margin: '0 0 10px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 7,
+              fontSize: 15,
+            }}
+          >
             <HardDrive size={15} />
             OPFS Directory Tree
           </h3>
@@ -212,13 +225,17 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
 
         <div className="card card-padded">
           <h3 style={{ margin: '0 0 10px', fontSize: 15 }}>Metadata Files</h3>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 4 }}>
+          <div
+            style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 4 }}
+          >
             meta/device.json
           </div>
           <pre className="code-block" style={{ marginBottom: 12 }}>
             {deviceMeta}
           </pre>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 4 }}>
+          <div
+            style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 4 }}
+          >
             meta/sync-state.json
           </div>
           <pre className="code-block">{syncMeta}</pre>
@@ -238,13 +255,18 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
             }}
           >
             <div>
-              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 16 }}>
+              <h3
+                style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 16 }}
+              >
                 <FileArchive size={16} style={{ color: 'var(--accent)' }} />
                 collections/{dump.name}/head.json.gz
               </h3>
-              <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-faint)', marginTop: 2 }}>
-                headHlc: {dump.hlc} · schemaRev: {dump.schemaRev} · {formatBytes(dump.compressedBytes)}{' '}
-                gzip ({formatBytes(dump.rawJsonBytes)} raw)
+              <div
+                className="mono"
+                style={{ fontSize: 11.5, color: 'var(--ink-faint)', marginTop: 2 }}
+              >
+                headHlc: {dump.hlc} · schemaRev: {dump.schemaRev} ·{' '}
+                {formatBytes(dump.compressedBytes)} gzip ({formatBytes(dump.rawJsonBytes)} raw)
               </div>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -285,7 +307,8 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
                       <td className="mono" style={{ fontSize: 11.5 }}>
                         <div>{rec._hlc}</div>
                         <div style={{ color: 'var(--ink-faint)' }}>
-                          {new Date(parsed.wallMs).toISOString()} · c={parsed.counter} · {parsed.deviceId}
+                          {new Date(parsed.wallMs).toISOString()} · c={parsed.counter} ·{' '}
+                          {parsed.deviceId}
                         </div>
                       </td>
                       <td className="mono" style={{ fontSize: 11.5, maxWidth: 360 }}>

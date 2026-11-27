@@ -39,7 +39,9 @@ test.describe('Folio Vault (drive-kv integration)', () => {
     await page.getByRole('button', { name: 'OPFS & Wire Inspector' }).click();
     await expect(page.getByRole('heading', { name: 'OPFS & Wire-Format Inspector' })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'meta/device.json' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'collections/library/head.json.gz' })).toBeVisible();
+    await expect(
+      page.getByRole('cell', { name: 'collections/library/head.json.gz' }),
+    ).toBeVisible();
     await expect(page.getByRole('cell', { name: 'collections/notes/head.json.gz' })).toBeVisible();
     await expect(page.locator('tr.tombstone-row', { hasText: 'book-dune-1965' })).toBeVisible();
 

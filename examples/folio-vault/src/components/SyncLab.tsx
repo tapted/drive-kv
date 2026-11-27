@@ -125,7 +125,10 @@ export function SyncLab() {
         const hlc = clock.now(wallMs);
         targetMap.set(id, {
           id,
-          title: device === 'A' ? 'Paxos Made Simple' : 'In Search of an Understandable Consensus Algorithm',
+          title:
+            device === 'A'
+              ? 'Paxos Made Simple'
+              : 'In Search of an Understandable Consensus Algorithm',
           status: 'reading',
           pagesRead: 10,
           _hlc: hlc,
@@ -297,8 +300,8 @@ export function SyncLab() {
               Uses real <span className="mono">HybridLogicalClock</span>,{' '}
               <span className="mono">mergeSnapshotRecords</span>,{' '}
               <span className="mono">pruneExpiredTombstones</span>, and{' '}
-              <span className="mono">materializeLiveRecords</span> exports. Edit both devices offline,
-              adjust clock skew, then reconcile!
+              <span className="mono">materializeLiveRecords</span> exports. Edit both devices
+              offline, adjust clock skew, then reconcile!
             </p>
           </div>
 
@@ -360,7 +363,14 @@ export function SyncLab() {
         <div className="lab-split" style={{ marginBottom: 16 }}>
           {/* Device A */}
           <div className="card card-padded" style={{ background: 'var(--bg)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 10,
+              }}
+            >
               <strong style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                 <Laptop size={15} /> Device A (<span className="mono">dev_laptop</span>)
               </strong>
@@ -370,10 +380,18 @@ export function SyncLab() {
             </div>
 
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-              <button type="button" className="btn btn-sm" onClick={() => mutateDevice('A', 'edit-dune')}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => mutateDevice('A', 'edit-dune')}
+              >
                 Patch #dune (+25p)
               </button>
-              <button type="button" className="btn btn-sm" onClick={() => mutateDevice('A', 'add-new')}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => mutateDevice('A', 'add-new')}
+              >
                 Put #paxos
               </button>
               <button
@@ -383,7 +401,11 @@ export function SyncLab() {
               >
                 <Trash2 size={12} /> Delete #sicp
               </button>
-              <button type="button" className="btn btn-sm" onClick={() => mutateDevice('A', 'old-tombstone')}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => mutateDevice('A', 'old-tombstone')}
+              >
                 Inject 45d Tombstone
               </button>
             </div>
@@ -415,7 +437,14 @@ export function SyncLab() {
 
           {/* Device B */}
           <div className="card card-padded" style={{ background: 'var(--bg)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 10,
+              }}
+            >
               <strong style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                 <Smartphone size={15} /> Device B (<span className="mono">dev_phone</span>)
               </strong>
@@ -425,10 +454,18 @@ export function SyncLab() {
             </div>
 
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-              <button type="button" className="btn btn-sm" onClick={() => mutateDevice('B', 'edit-dune')}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => mutateDevice('B', 'edit-dune')}
+              >
                 Patch #dune (+40p)
               </button>
-              <button type="button" className="btn btn-sm" onClick={() => mutateDevice('B', 'add-new')}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => mutateDevice('B', 'add-new')}
+              >
                 Put #raft
               </button>
               <button
@@ -470,16 +507,18 @@ export function SyncLab() {
           <div className="banner-ok" style={{ marginBottom: 14 }}>
             <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
-              <strong>Converged!</strong> Applied {mergeView.remoteApplied} remote LWW winner(s), pruned{' '}
-              {mergeView.prunedTombstones} expired tombstone(s), and materialized{' '}
-              {mergeView.live.length} clean live record(s) (with internal <span className="mono">_hlc</span> /{' '}
-              <span className="mono">_deleted</span> stripped).
+              <strong>Converged!</strong> Applied {mergeView.remoteApplied} remote LWW winner(s),
+              pruned {mergeView.prunedTombstones} expired tombstone(s), and materialized{' '}
+              {mergeView.live.length} clean live record(s) (with internal{' '}
+              <span className="mono">_hlc</span> / <span className="mono">_deleted</span> stripped).
             </div>
           </div>
         )}
 
         <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 6 }}>
+          <div
+            style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 6 }}
+          >
             HLC Event Log
           </div>
           <pre className="code-block" style={{ maxHeight: 160 }}>
@@ -498,13 +537,17 @@ export function SyncLab() {
             <p className="section-desc">
               Proves <span className="mono">makeDeepPassthrough()</span> +{' '}
               <span className="mono">encodeSnapshot()</span> /{' '}
-              <span className="mono">decodeSnapshot()</span>: a v2 client writes new top-level, nested
-              object, and nested array fields; an older v1 client edits and re-saves the gzipped
-              snapshot without losing a single unknown field.
+              <span className="mono">decodeSnapshot()</span>: a v2 client writes new top-level,
+              nested object, and nested array fields; an older v1 client edits and re-saves the
+              gzipped snapshot without losing a single unknown field.
             </p>
           </div>
 
-          <button type="button" className="btn btn-primary" onClick={() => void runSchemaEvolutionTest()}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void runSchemaEvolutionTest()}
+          >
             <Play size={14} />
             Run v2 → v1 → v2 Round-Trip
           </button>
@@ -512,7 +555,10 @@ export function SyncLab() {
 
         {schemaResult ? (
           <div>
-            <div className={schemaResult.allPreserved ? 'banner-ok' : 'banner-warn'} style={{ marginBottom: 14 }}>
+            <div
+              className={schemaResult.allPreserved ? 'banner-ok' : 'banner-warn'}
+              style={{ marginBottom: 14 }}
+            >
               <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
                 <strong>
@@ -521,9 +567,12 @@ export function SyncLab() {
                     : 'FAIL: Unknown fields were stripped.'}
                 </strong>{' '}
                 v2 gzipped snapshot: <span className="mono">{schemaResult.v2Bytes} B</span> (vs{' '}
-                <span className="mono">{schemaResult.v2RawBytes} B</span> raw record) · v1 re-encoded:{' '}
-                <span className="mono">{schemaResult.v1ReencodedBytes} B</span> · preserved{' '}
-                <span className="mono">metrics.streakDays={String(schemaResult.preservedNestedField)}</span>{' '}
+                <span className="mono">{schemaResult.v2RawBytes} B</span> raw record) · v1
+                re-encoded: <span className="mono">{schemaResult.v1ReencodedBytes} B</span> ·
+                preserved{' '}
+                <span className="mono">
+                  metrics.streakDays={String(schemaResult.preservedNestedField)}
+                </span>{' '}
                 and{' '}
                 <span className="mono">
                   highlights[0].confidence={String(schemaResult.preservedArrayExtra)}
@@ -534,13 +583,27 @@ export function SyncLab() {
 
             <div className="lab-split">
               <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 6 }}>
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: 'var(--ink-muted)',
+                    marginBottom: 6,
+                  }}
+                >
                   Decoded by Older v1 Client (unknown nested fields preserved)
                 </div>
                 <pre className="code-block">{schemaResult.v1DecodedJson}</pre>
               </div>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 6 }}>
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: 'var(--ink-muted)',
+                    marginBottom: 6,
+                  }}
+                >
                   Re-decoded by v2 Client after v1 Edit &amp; Re-encode
                 </div>
                 <pre className="code-block">{schemaResult.v2AfterV1Json}</pre>
@@ -550,8 +613,8 @@ export function SyncLab() {
         ) : (
           <div className="empty-state" style={{ padding: '26px 20px' }}>
             Click <strong>Run v2 → v1 → v2 Round-Trip</strong> to test live{' '}
-            <span className="mono">CompressionStream(&apos;gzip&apos;)</span> encoding and recursive Zod
-            passthrough.
+            <span className="mono">CompressionStream(&apos;gzip&apos;)</span> encoding and recursive
+            Zod passthrough.
           </div>
         )}
       </section>

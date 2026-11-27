@@ -13,11 +13,7 @@ import type {
   SyncStatus,
 } from '../types.js';
 import type { HybridLogicalClock } from './hlc.js';
-import {
-  materializeLiveRecords,
-  mergeSnapshotRecords,
-  pruneExpiredTombstones,
-} from './merge.js';
+import { materializeLiveRecords, mergeSnapshotRecords, pruneExpiredTombstones } from './merge.js';
 
 interface CollectionSyncMeta {
   /** Drive fileIds already ingested into local OPFS head. */
@@ -155,7 +151,9 @@ class CollectionStore<T> implements CollectionHandle<T> {
         } else if (op.type === 'patch') {
           const existing = this.records.get(op.id);
           if (!existing || existing._deleted) {
-            throw new Error(`Cannot patch missing or deleted record "${op.id}" in "${this.def.name}".`);
+            throw new Error(
+              `Cannot patch missing or deleted record "${op.id}" in "${this.def.name}".`,
+            );
           }
           const mergedCandidate = {
             ...existing,
@@ -187,11 +185,7 @@ class CollectionStore<T> implements CollectionHandle<T> {
   }
 
   private async persistHeadToOpfs(headHlc: string): Promise<void> {
-    const encoded = await encodeSnapshot(
-      this.def,
-      { hlc: headHlc },
-      this.records.values(),
-    );
+    const encoded = await encodeSnapshot(this.def, { hlc: headHlc }, this.records.values());
     await this.opfs.writeBytesAtomic(['collections', this.def.name, 'head.json.gz'], encoded);
   }
 
@@ -360,10 +354,7 @@ export class SyncEngine {
         let uploadedFile: DriveFileMeta | null = null;
 
         if (needsUpload) {
-          const pruned = pruneExpiredTombstones(
-            workingMap,
-            store.def.tombstoneRetentionDays,
-          );
+          const pruned = pruneExpiredTombstones(workingMap, store.def.tombstoneRetentionDays);
           workingMap = pruned.records;
 
           const snapshotHlc = this.hlc.now();
@@ -423,10 +414,7 @@ export class SyncEngine {
               collectReferencedAppDataFileIds(rec, referencedIds);
             }
           }
-          deletedOrphanBlobs = await this.blobs.gcOrphanedBlobs(
-            collectionName,
-            referencedIds,
-          );
+          deletedOrphanBlobs = await this.blobs.gcOrphanedBlobs(collectionName, referencedIds);
         }
 
         // 6. Persist updated sync metadata

@@ -59,9 +59,11 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
   const [showItemModal, setShowItemModal] = useState(false);
   const [editingItem, setEditingItem] = useState<LibraryItem | null>(null);
   const [showNoteModal, setShowNoteModal] = useState(false);
-  const [previewFile, setPreviewFile] = useState<{ title: string; url: string; mimeType: string } | null>(
-    null,
-  );
+  const [previewFile, setPreviewFile] = useState<{
+    title: string;
+    url: string;
+    mimeType: string;
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Item Form State
@@ -322,8 +324,9 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
         <div>
           <h1 className="section-title">Offline-First Research Vault</h1>
           <p className="section-desc">
-            Every mutation writes atomically to OPFS (<span className="mono">head.json.gz</span>) with
-            Web Locks &amp; HLC timestamps, and syncs to Google Drive <span className="mono">appDataFolder</span>.
+            Every mutation writes atomically to OPFS (<span className="mono">head.json.gz</span>)
+            with Web Locks &amp; HLC timestamps, and syncs to Google Drive{' '}
+            <span className="mono">appDataFolder</span>.
           </p>
         </div>
 
@@ -465,7 +468,9 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
               {filteredItems.map((item) => {
                 const pct = Math.min(
                   100,
-                  Math.round((item.progress.currentPage / Math.max(1, item.progress.totalPages)) * 100),
+                  Math.round(
+                    (item.progress.currentPage / Math.max(1, item.progress.totalPages)) * 100,
+                  ),
                 );
                 const isSelected = selectedItemId === item.id;
                 const linkedNotesCount = notes.filter((n) => n.itemId === item.id).length;
@@ -474,11 +479,22 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                   <article
                     key={item.id}
                     className="card item-card"
-                    style={isSelected ? { borderColor: 'var(--accent)', boxShadow: 'var(--shadow-md)' } : undefined}
+                    style={
+                      isSelected
+                        ? { borderColor: 'var(--accent)', boxShadow: 'var(--shadow-md)' }
+                        : undefined
+                    }
                   >
                     <div className="item-header">
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 7,
+                            flexWrap: 'wrap',
+                          }}
+                        >
                           <span className="pill mono" style={{ padding: '1px 7px', fontSize: 11 }}>
                             {item.kind}
                           </span>
@@ -495,13 +511,18 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                             title="Click to cycle status via collection.patch()"
                             onClick={() => {
                               const next =
-                                STATUS_CYCLE[(STATUS_CYCLE.indexOf(item.status) + 1) % STATUS_CYCLE.length]!;
+                                STATUS_CYCLE[
+                                  (STATUS_CYCLE.indexOf(item.status) + 1) % STATUS_CYCLE.length
+                                ]!;
                               void libraryHandle.patch(item.id, { status: next });
                             }}
                           >
                             {item.status}
                           </button>
-                          <span className="mono" style={{ fontSize: 11, color: 'var(--ink-faint)' }}>
+                          <span
+                            className="mono"
+                            style={{ fontSize: 11, color: 'var(--ink-faint)' }}
+                          >
                             #{item.id}
                           </span>
                         </div>
@@ -536,7 +557,9 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                           onClick={async () => {
                             await libraryHandle.delete(item.id);
                             if (selectedItemId === item.id) setSelectedItemId(null);
-                            notify(`Deleted "${item.title}" — tombstone written to OPFS (check Inspector!)`);
+                            notify(
+                              `Deleted "${item.title}" — tombstone written to OPFS (check Inspector!)`,
+                            );
                           }}
                         >
                           <Trash2 size={14} />
@@ -572,7 +595,10 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                             >
                               {item.attachment.name}
                             </div>
-                            <div className="mono" style={{ fontSize: 11, color: 'var(--ink-faint)' }}>
+                            <div
+                              className="mono"
+                              style={{ fontSize: 11, color: 'var(--ink-faint)' }}
+                            >
                               {item.attachment.source === 'appdata'
                                 ? `appDataFolder · ${formatBytes(item.attachment.sizeBytes)}${
                                     item.attachment.sha256
@@ -780,11 +806,22 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
       {showItemModal && (
         <div className="overlay" onClick={() => setShowItemModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 14,
+              }}
+            >
               <h2 style={{ margin: 0, fontSize: 18 }}>
                 {editingItem ? 'Edit Library Item' : 'Add Library Item'}
               </h2>
-              <button type="button" className="btn btn-icon btn-ghost" onClick={() => setShowItemModal(false)}>
+              <button
+                type="button"
+                className="btn btn-icon btn-ghost"
+                onClick={() => setShowItemModal(false)}
+              >
                 <X size={16} />
               </button>
             </div>
@@ -884,9 +921,9 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                   Large Attachment (<span className="mono">FileRefSchema</span>)
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 10 }}>
-                  Attach an owned binary to Drive <span className="mono">appDataFolder</span> (resumable
-                  upload + OPFS LRU cache) or link an existing user file via Google Picker (
-                  <span className="mono">drive.file</span>).
+                  Attach an owned binary to Drive <span className="mono">appDataFolder</span>{' '}
+                  (resumable upload + OPFS LRU cache) or link an existing user file via Google
+                  Picker (<span className="mono">drive.file</span>).
                 </div>
 
                 {attachment ? (
@@ -919,7 +956,11 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                         }}
                       />
                     </label>
-                    <button type="button" className="btn btn-sm" onClick={() => void handlePickExternalFile()}>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => void handlePickExternalFile()}
+                    >
                       <FolderOpen size={13} />
                       Pick from Google Drive
                     </button>
@@ -969,9 +1010,20 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
       {showNoteModal && (
         <div className="overlay" onClick={() => setShowNoteModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 14,
+              }}
+            >
               <h2 style={{ margin: 0, fontSize: 18 }}>New Research Note</h2>
-              <button type="button" className="btn btn-icon btn-ghost" onClick={() => setShowNoteModal(false)}>
+              <button
+                type="button"
+                className="btn btn-icon btn-ghost"
+                onClick={() => setShowNoteModal(false)}
+              >
                 <X size={16} />
               </button>
             </div>
@@ -1058,9 +1110,20 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
       {previewFile && (
         <div className="overlay" onClick={() => setPreviewFile(null)}>
           <div className="modal" style={{ maxWidth: 820 }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 12,
+              }}
+            >
               <h3 style={{ margin: 0 }}>{previewFile.title}</h3>
-              <button type="button" className="btn btn-icon btn-ghost" onClick={() => setPreviewFile(null)}>
+              <button
+                type="button"
+                className="btn btn-icon btn-ghost"
+                onClick={() => setPreviewFile(null)}
+              >
                 <X size={16} />
               </button>
             </div>
@@ -1074,7 +1137,12 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
               <iframe
                 src={previewFile.url}
                 title={previewFile.title}
-                style={{ width: '100%', height: '65vh', border: '1px solid var(--border)', borderRadius: 8 }}
+                style={{
+                  width: '100%',
+                  height: '65vh',
+                  border: '1px solid var(--border)',
+                  borderRadius: 8,
+                }}
               />
             )}
           </div>

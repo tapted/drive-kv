@@ -15,10 +15,19 @@ import type {
 } from './types.js';
 import type { z } from 'zod';
 
-export { defineCollection, FileRefSchema, makeDeepPassthrough, RecordEnvelopeSchema } from './schema/registry.js';
+export {
+  defineCollection,
+  FileRefSchema,
+  makeDeepPassthrough,
+  RecordEnvelopeSchema,
+} from './schema/registry.js';
 export { decodeSnapshot, encodeSnapshot } from './schema/codec.js';
 export { compareHlc, formatHlc, HybridLogicalClock, parseHlc } from './sync/hlc.js';
-export { materializeLiveRecords, mergeSnapshotRecords, pruneExpiredTombstones } from './sync/merge.js';
+export {
+  materializeLiveRecords,
+  mergeSnapshotRecords,
+  pruneExpiredTombstones,
+} from './sync/merge.js';
 export type * from './types.js';
 
 interface DeviceMeta {

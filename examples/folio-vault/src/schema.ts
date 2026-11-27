@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  defineCollection,
-  FileRefSchema,
-  type BatchOp,
-  type InferRecord,
-} from 'drive-kv';
+import { defineCollection, FileRefSchema, type BatchOp, type InferRecord } from 'drive-kv';
 
 export const ReadingProgressSchema = z.object({
   currentPage: z.number().int().min(0).default(0),

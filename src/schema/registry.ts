@@ -74,58 +74,56 @@ export function makeDeepPassthrough<T extends z.ZodTypeAny>(schema: T): T {
     const options = (schema.options as z.ZodObject<z.ZodRawShape>[]).map((opt) =>
       makeDeepPassthrough(opt),
     );
-      return z.discriminatedUnion(
-        schema.def.discriminator,
-        options as [z.ZodObject<z.ZodRawShape>, ...z.ZodObject<z.ZodRawShape>[]],
-      ) as unknown as T;
-    }
+    return z.discriminatedUnion(
+      schema.def.discriminator,
+      options as [z.ZodObject<z.ZodRawShape>, ...z.ZodObject<z.ZodRawShape>[]],
+    ) as unknown as T;
+  }
 
   if (schema instanceof z.ZodUnion) {
-      const options = (schema.options as z.ZodTypeAny[]).map((opt) =>
-        makeDeepPassthrough(opt),
-      );
-      return z.union(options as [z.ZodTypeAny, z.ZodTypeAny, ...z.ZodTypeAny[]]) as unknown as T;
-    }
-
-    return schema;
+    const options = (schema.options as z.ZodTypeAny[]).map((opt) => makeDeepPassthrough(opt));
+    return z.union(options as [z.ZodTypeAny, z.ZodTypeAny, ...z.ZodTypeAny[]]) as unknown as T;
   }
 
-  export interface DefineCollectionOptions<TShape extends z.ZodRawShape> {
-    /** Logical collection name mapped to Drive `appProperties.collection`. */
-    name: string;
-    /** Zod object schema describing user fields on each record. */
-    schema: z.ZodObject<TShape>;
-    /** How long deleted record tombstones are kept before GC prunes them. Default: 30 days. */
-    tombstoneRetentionDays?: number;
-    /** Optional additive schema revision counter. Default: 1. */
-    schemaRev?: number;
+  return schema;
+}
+
+export interface DefineCollectionOptions<TShape extends z.ZodRawShape> {
+  /** Logical collection name mapped to Drive `appProperties.collection`. */
+  name: string;
+  /** Zod object schema describing user fields on each record. */
+  schema: z.ZodObject<TShape>;
+  /** How long deleted record tombstones are kept before GC prunes them. Default: 30 days. */
+  tombstoneRetentionDays?: number;
+  /** Optional additive schema revision counter. Default: 1. */
+  schemaRev?: number;
+}
+
+/**
+ * Registers a typed collection definition with recursive forward-compatible
+ * passthrough validation and automatic LWW envelope injection.
+ */
+export function defineCollection<TShape extends z.ZodRawShape>(
+  options: DefineCollectionOptions<TShape>,
+): CollectionDef<TShape> {
+  if (!/^[a-zA-Z0-9_-]+$/.test(options.name)) {
+    throw new Error(
+      `Invalid collection name "${options.name}". Use only alphanumeric characters, hyphens, and underscores.`,
+    );
   }
 
-  /**
-   * Registers a typed collection definition with recursive forward-compatible
-   * passthrough validation and automatic LWW envelope injection.
-   */
-  export function defineCollection<TShape extends z.ZodRawShape>(
-    options: DefineCollectionOptions<TShape>,
-  ): CollectionDef<TShape> {
-    if (!/^[a-zA-Z0-9_-]+$/.test(options.name)) {
-      throw new Error(
-        `Invalid collection name "${options.name}". Use only alphanumeric characters, hyphens, and underscores.`,
-      );
-    }
+  const combined = z.object({
+    ...options.schema.shape,
+    ...RecordEnvelopeSchema.shape,
+  });
 
-    const combined = z.object({
-      ...options.schema.shape,
-      ...RecordEnvelopeSchema.shape,
-    });
+  const storedSchema = makeDeepPassthrough(combined);
 
-    const storedSchema = makeDeepPassthrough(combined);
-
-    return {
-      name: options.name,
-      schema: options.schema,
-      storedSchema,
-      tombstoneRetentionDays: options.tombstoneRetentionDays ?? 30,
-      schemaRev: options.schemaRev ?? 1,
-    };
-  }
+  return {
+    name: options.name,
+    schema: options.schema,
+    storedSchema,
+    tombstoneRetentionDays: options.tombstoneRetentionDays ?? 30,
+    schemaRev: options.schemaRev ?? 1,
+  };
+}
