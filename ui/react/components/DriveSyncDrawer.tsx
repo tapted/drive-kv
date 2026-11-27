@@ -1,5 +1,5 @@
-import { DriveSyncPanel, type DriveSyncPanelProps } from './DriveSyncPanel.js';
-import { CloseIcon, CloudIcon } from './icons.js';
+import { DriveSyncPanel, type DriveSyncPanelProps } from './DriveSyncPanel';
+import { CloseIcon, CloudIcon } from './icons';
 
 export interface DriveSyncDrawerProps extends DriveSyncPanelProps {
   /** Controls whether the slide-over drawer is open. */

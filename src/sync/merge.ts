@@ -1,5 +1,5 @@
-import type { StoredRecord } from '../types.js';
-import { compareHlc, isHlcOlderThanDays } from './hlc.js';
+import type { StoredRecord } from '../types';
+import { compareHlc, isHlcOlderThanDays } from './hlc';
 
 export interface MergeOutcome<T> {
   records: Map<string, StoredRecord<T>>;

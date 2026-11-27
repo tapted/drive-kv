@@ -1,7 +1,7 @@
-import type { DriveApiClient } from '../drive/client.js';
-import { withWebLock } from '../storage/locks.js';
-import type { OpfsStorage } from '../storage/opfs.js';
-import type { FileRef } from '../types.js';
+import type { DriveApiClient } from '../drive/client';
+import { withWebLock } from '../storage/locks';
+import type { OpfsStorage } from '../storage/opfs';
+import type { FileRef } from '../types';
 
 interface CacheEntry {
   fileId: string;

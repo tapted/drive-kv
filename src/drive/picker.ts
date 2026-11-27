@@ -1,5 +1,5 @@
-import type { FileRef } from '../types.js';
-import type { DriveAuthManager } from './auth.js';
+import type { FileRef } from '../types';
+import type { DriveAuthManager } from './auth';
 
 const GAPI_SCRIPT_URL = 'https://apis.google.com/js/api.js';
 

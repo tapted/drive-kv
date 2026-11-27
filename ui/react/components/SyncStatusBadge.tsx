@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { DriveStore } from '../../../src/index.js';
-import { useAuthState } from '../hooks/useAuthState.js';
-import { useSyncStatus } from '../hooks/useSyncStatus.js';
-import { CloudIcon, CloudOffIcon, LoaderIcon, WifiIcon, WifiOffIcon, ZapIcon } from './icons.js';
+import type { DriveStore } from '../../../src';
+import { useAuthState } from '../hooks/useAuthState';
+import { useSyncStatus } from '../hooks/useSyncStatus';
+import { CloudIcon, CloudOffIcon, LoaderIcon, WifiIcon, WifiOffIcon, ZapIcon } from './icons';
 
 export interface SyncStatusBadgeProps {
   /** Initialized `DriveStore` instance. */

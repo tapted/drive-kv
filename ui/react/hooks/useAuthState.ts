@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { AuthState, DriveStore } from '../../../src/index.js';
+import type { AuthState, DriveStore } from '../../../src';
 
 /**
  * Subscribes a React component to the store's Google Identity Services auth state.

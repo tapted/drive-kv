@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CollectionDef } from '../types.js';
+import type { CollectionDef } from '../types';
 
 /**
  * Envelope schema automatically merged onto every collection record.

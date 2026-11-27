@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "test:e2e": "playwright test",
+    "lint": "eslint --config ../../eslint.config.js .",
     "format": "prettier --write --config ../../.prettierrc.json --ignore-path ../../.prettierignore .",
     "format:check": "prettier --check --config ../../.prettierrc.json --ignore-path ../../.prettierignore ."
   },

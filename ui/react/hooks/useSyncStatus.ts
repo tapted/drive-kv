@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { DriveStore, SyncStatus } from '../../../src/index.js';
+import type { DriveStore, SyncStatus } from '../../../src';
 
 /**
  * Subscribes a React component to the store's live background/manual sync status.

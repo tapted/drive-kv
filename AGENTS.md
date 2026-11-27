@@ -27,6 +27,8 @@ npm run typecheck        # Typecheck core library + ui/react
 npm run typecheck:core   # Typecheck framework-agnostic src/ only
 npm run typecheck:react  # Typecheck ui/react/ only (tsconfig.react.json)
 npm run build            # Emit dist/ (.js + .d.ts) for core src/
+npm run lint             # Lint core, ui/react, and examples with ESLint
+npm run lint:fix         # Auto-fix ESLint issues
 npm run format           # Format entire repo (library + ui + examples) with Prettier
 npm run format:check     # Verify Prettier formatting
 ```

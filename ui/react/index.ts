@@ -1,2 +1,2 @@
-export * from './hooks/index.js';
-export * from './components/index.js';
+export * from './hooks';
+export * from './components';

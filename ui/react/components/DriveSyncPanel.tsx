@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { z } from 'zod';
-import type { CollectionDef, DriveStore, SyncReport } from '../../../src/index.js';
-import { useAuthState } from '../hooks/useAuthState.js';
-import { useSyncStatus } from '../hooks/useSyncStatus.js';
+import type { CollectionDef, DriveStore, SyncReport } from '../../../src';
+import { useAuthState } from '../hooks/useAuthState';
+import { useSyncStatus } from '../hooks/useSyncStatus';
 import {
   CheckCircleIcon,
   KeyIcon,
@@ -11,7 +11,7 @@ import {
   LogOutIcon,
   RefreshIcon,
   SettingsIcon,
-} from './icons.js';
+} from './icons';
 
 export interface DriveRuntimeConfig {
   clientId: string;
@@ -73,15 +73,17 @@ export function DriveSyncPanel({
   const auth = useAuthState(store);
   const syncStatus = useSyncStatus(store);
 
+  const [prevConfig, setPrevConfig] = useState<DriveRuntimeConfig | undefined>(config);
   const [draft, setDraft] = useState<DriveRuntimeConfig | undefined>(config);
   const [internalLogs, setInternalLogs] = useState<DriveSyncLogEntry[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  if (config !== prevConfig) {
+    setPrevConfig(config);
     setDraft(config);
-  }, [config]);
+  }
 
   const logs = syncLogs ?? internalLogs;
   const collectionNames = collections.map((c) => (typeof c === 'string' ? c : c.name));

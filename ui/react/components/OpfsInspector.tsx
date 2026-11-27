@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { z } from 'zod';
-import {
-  decodeSnapshot,
-  parseHlc,
-  type CollectionDef,
-  type StoredRecord,
-} from '../../../src/index.js';
-import { ArchiveIcon, HardDriveIcon, RefreshIcon, RotateCcwIcon } from './icons.js';
+import { decodeSnapshot, parseHlc, type CollectionDef, type StoredRecord } from '../../../src';
+import { ArchiveIcon, HardDriveIcon, RefreshIcon, RotateCcwIcon } from './icons';
 
 interface OpfsFileEntry {
   path: string;
@@ -86,6 +81,50 @@ function defaultPreview(rec: StoredRecord<Record<string, unknown>>): string {
   return JSON.stringify(rec).slice(0, 90);
 }
 
+async function readOpfsState(
+  collections: readonly CollectionDef<z.ZodRawShape>[],
+  opfsNamespace: string,
+): Promise<{
+  files: OpfsFileEntry[];
+  deviceMeta: string;
+  syncMeta: string;
+  dumps: DecodedCollectionDump[];
+}> {
+  const opfsRoot = await navigator.storage.getDirectory();
+  const nsDir = await opfsRoot.getDirectoryHandle(opfsNamespace, { create: true });
+
+  const foundFiles: OpfsFileEntry[] = [];
+  await walkDirectory(nsDir, '', foundFiles);
+  foundFiles.sort((a, b) => a.path.localeCompare(b.path));
+
+  const deviceBytes = await readOpfsFile(nsDir, ['meta', 'device.json']);
+  const deviceMeta = deviceBytes ? new TextDecoder().decode(deviceBytes) : '(not created yet)';
+
+  const syncBytes = await readOpfsFile(nsDir, ['meta', 'sync-state.json']);
+  const syncMeta = syncBytes
+    ? JSON.stringify(JSON.parse(new TextDecoder().decode(syncBytes)), null, 2)
+    : '(no sync state written yet)';
+
+  const nextDumps: DecodedCollectionDump[] = [];
+  for (const def of collections) {
+    const bytes = await readOpfsFile(nsDir, ['collections', def.name, 'head.json.gz']);
+    if (!bytes) continue;
+    const decoded = await decodeSnapshot<Record<string, unknown>>(def, bytes);
+    const rawJsonBytes = new TextEncoder().encode(JSON.stringify(decoded)).byteLength;
+    nextDumps.push({
+      name: def.name,
+      compressedBytes: bytes.byteLength,
+      rawJsonBytes,
+      hlc: decoded.hlc,
+      schemaRev: decoded.schemaRev,
+      createdAt: decoded.createdAt,
+      records: decoded.records,
+    });
+  }
+
+  return { files: foundFiles, deviceMeta, syncMeta, dumps: nextDumps };
+}
+
 /**
  * Self-contained read-only inspector for a `drive-kv` OPFS namespace.
  * Displays the live OPFS file tree, gzip compression savings, `device.json` &
@@ -109,41 +148,11 @@ export function OpfsInspector({
     setLoading(true);
     setError(null);
     try {
-      const opfsRoot = await navigator.storage.getDirectory();
-      const nsDir = await opfsRoot.getDirectoryHandle(opfsNamespace, { create: true });
-
-      const foundFiles: OpfsFileEntry[] = [];
-      await walkDirectory(nsDir, '', foundFiles);
-      foundFiles.sort((a, b) => a.path.localeCompare(b.path));
-      setFiles(foundFiles);
-
-      const deviceBytes = await readOpfsFile(nsDir, ['meta', 'device.json']);
-      setDeviceMeta(deviceBytes ? new TextDecoder().decode(deviceBytes) : '(not created yet)');
-
-      const syncBytes = await readOpfsFile(nsDir, ['meta', 'sync-state.json']);
-      setSyncMeta(
-        syncBytes
-          ? JSON.stringify(JSON.parse(new TextDecoder().decode(syncBytes)), null, 2)
-          : '(no sync state written yet)',
-      );
-
-      const nextDumps: DecodedCollectionDump[] = [];
-      for (const def of collections) {
-        const bytes = await readOpfsFile(nsDir, ['collections', def.name, 'head.json.gz']);
-        if (!bytes) continue;
-        const decoded = await decodeSnapshot<Record<string, unknown>>(def, bytes);
-        const rawJsonBytes = new TextEncoder().encode(JSON.stringify(decoded)).byteLength;
-        nextDumps.push({
-          name: def.name,
-          compressedBytes: bytes.byteLength,
-          rawJsonBytes,
-          hlc: decoded.hlc,
-          schemaRev: decoded.schemaRev,
-          createdAt: decoded.createdAt,
-          records: decoded.records,
-        });
-      }
-      setDumps(nextDumps);
+      const result = await readOpfsState(collections, opfsNamespace);
+      setFiles(result.files);
+      setDeviceMeta(result.deviceMeta);
+      setSyncMeta(result.syncMeta);
+      setDumps(result.dumps);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -152,8 +161,24 @@ export function OpfsInspector({
   }, [collections, opfsNamespace]);
 
   useEffect(() => {
-    void inspect();
-  }, [inspect]);
+    let cancelled = false;
+    readOpfsState(collections, opfsNamespace)
+      .then((result) => {
+        if (cancelled) return;
+        setFiles(result.files);
+        setDeviceMeta(result.deviceMeta);
+        setSyncMeta(result.syncMeta);
+        setDumps(result.dumps);
+        setError(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [collections, opfsNamespace]);
 
   const totalCompressed = dumps.reduce((s, d) => s + d.compressedBytes, 0);
   const totalRaw = dumps.reduce((s, d) => s + d.rawJsonBytes, 0);

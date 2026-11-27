@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CollectionDef, StoredRecord } from '../types.js';
+import type { CollectionDef, StoredRecord } from '../types';
 
 export interface SnapshotEnvelope<T> {
   format: 'drive-kv-snapshot';

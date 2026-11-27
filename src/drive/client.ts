@@ -1,4 +1,4 @@
-import type { DriveAuthManager } from './auth.js';
+import type { DriveAuthManager } from './auth';
 
 const DRIVE_API_BASE = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD_BASE = 'https://www.googleapis.com/upload/drive/v3';

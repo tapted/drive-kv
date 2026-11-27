@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { DriveStore, FileRef } from '../../../src/index.js';
-import { useAuthState } from '../hooks/useAuthState.js';
+import type { DriveStore, FileRef } from '../../../src';
+import { useAuthState } from '../hooks/useAuthState';
 import {
   CloseIcon,
   ExternalLinkIcon,
@@ -8,7 +8,7 @@ import {
   FolderIcon,
   PaperclipIcon,
   UploadIcon,
-} from './icons.js';
+} from './icons';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

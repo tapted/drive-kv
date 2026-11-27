@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { z } from 'zod';
-import type { CollectionDef, DriveStore, InferRecord } from '../../../src/index.js';
+import type { CollectionDef, DriveStore, InferRecord } from '../../../src';
 
 /**
  * Subscribes a React component to a `drive-kv` collection via

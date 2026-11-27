@@ -1,4 +1,4 @@
-import type { AuthState } from '../types.js';
+import type { AuthState } from '../types';
 
 const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 const DRIVE_SCOPES = [

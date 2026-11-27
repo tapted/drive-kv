@@ -1,18 +1,18 @@
-import { BlobManager } from './blobs/manager.js';
-import { DriveAuthManager } from './drive/auth.js';
-import { DriveApiClient } from './drive/client.js';
-import { GooglePickerHelper } from './drive/picker.js';
-import { withWebLock } from './storage/locks.js';
-import { OpfsStorage } from './storage/opfs.js';
-import { SyncEngine } from './sync/engine.js';
-import { HybridLogicalClock } from './sync/hlc.js';
+import { BlobManager } from './blobs/manager';
+import { DriveAuthManager } from './drive/auth';
+import { DriveApiClient } from './drive/client';
+import { GooglePickerHelper } from './drive/picker';
+import { withWebLock } from './storage/locks';
+import { OpfsStorage } from './storage/opfs';
+import { SyncEngine } from './sync/engine';
+import { HybridLogicalClock } from './sync/hlc';
 import type {
   CollectionDef,
   CollectionHandle,
   DriveStore,
   DriveStoreConfig,
   InferRecord,
-} from './types.js';
+} from './types';
 import type { z } from 'zod';
 
 export {
@@ -20,15 +20,11 @@ export {
   FileRefSchema,
   makeDeepPassthrough,
   RecordEnvelopeSchema,
-} from './schema/registry.js';
-export { decodeSnapshot, encodeSnapshot } from './schema/codec.js';
-export { compareHlc, formatHlc, HybridLogicalClock, parseHlc } from './sync/hlc.js';
-export {
-  materializeLiveRecords,
-  mergeSnapshotRecords,
-  pruneExpiredTombstones,
-} from './sync/merge.js';
-export type * from './types.js';
+} from './schema/registry';
+export { decodeSnapshot, encodeSnapshot } from './schema/codec';
+export { compareHlc, formatHlc, HybridLogicalClock, parseHlc } from './sync/hlc';
+export { materializeLiveRecords, mergeSnapshotRecords, pruneExpiredTombstones } from './sync/merge';
+export type * from './types';
 
 interface DeviceMeta {
   deviceId: string;

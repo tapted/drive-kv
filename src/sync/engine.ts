@@ -1,8 +1,8 @@
-import type { BlobManager } from '../blobs/manager.js';
-import type { DriveApiClient, DriveFileMeta } from '../drive/client.js';
-import { decodeSnapshot, encodeSnapshot } from '../schema/codec.js';
-import { withWebLock } from '../storage/locks.js';
-import type { OpfsStorage } from '../storage/opfs.js';
+import type { BlobManager } from '../blobs/manager';
+import type { DriveApiClient, DriveFileMeta } from '../drive/client';
+import { decodeSnapshot, encodeSnapshot } from '../schema/codec';
+import { withWebLock } from '../storage/locks';
+import type { OpfsStorage } from '../storage/opfs';
 import type {
   BatchOp,
   CollectionDef,
@@ -11,9 +11,9 @@ import type {
   StoredRecord,
   SyncReport,
   SyncStatus,
-} from '../types.js';
-import type { HybridLogicalClock } from './hlc.js';
-import { materializeLiveRecords, mergeSnapshotRecords, pruneExpiredTombstones } from './merge.js';
+} from '../types';
+import type { HybridLogicalClock } from './hlc';
+import { materializeLiveRecords, mergeSnapshotRecords, pruneExpiredTombstones } from './merge';
 
 interface CollectionSyncMeta {
   /** Drive fileIds already ingested into local OPFS head. */

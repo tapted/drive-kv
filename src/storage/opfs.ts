@@ -1,4 +1,4 @@
-import { withWebLock } from './locks.js';
+import { withWebLock } from './locks';
 
 // Chromium/Android WebView exposes FileSystemFileHandle.move(), which may not
 // be present in all TypeScript DOM library versions.
