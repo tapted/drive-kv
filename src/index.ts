@@ -2,6 +2,7 @@ import { BlobManager } from './blobs/manager.js';
 import { DriveAuthManager } from './drive/auth.js';
 import { DriveApiClient } from './drive/client.js';
 import { GooglePickerHelper } from './drive/picker.js';
+import { withWebLock } from './storage/locks.js';
 import { OpfsStorage } from './storage/opfs.js';
 import { SyncEngine } from './sync/engine.js';
 import { HybridLogicalClock } from './sync/hlc.js';
@@ -52,11 +53,16 @@ export function createDriveStore(config: DriveStoreConfig): DriveStore {
       if (initPromise) return initPromise;
 
       initPromise = (async () => {
-        let deviceMeta = await opfs.readJson<DeviceMeta>(DEVICE_META_PATH);
-        if (!deviceMeta?.deviceId) {
-          deviceMeta = { deviceId: `dev_${crypto.randomUUID().slice(0, 8)}` };
-          await opfs.writeJsonAtomic(DEVICE_META_PATH, deviceMeta);
-        }
+        const namespace = config.opfsNamespace ?? 'drive-kv';
+        const deviceMeta = await withWebLock(`drive-kv-device-meta:${namespace}`, async () => {
+          const existing = await opfs.readJson<DeviceMeta>(DEVICE_META_PATH);
+          if (existing?.deviceId) {
+            return existing;
+          }
+          const created: DeviceMeta = { deviceId: `dev_${crypto.randomUUID().slice(0, 8)}` };
+          await opfs.writeJsonAtomic(DEVICE_META_PATH, created);
+          return created;
+        });
 
         const hlc = new HybridLogicalClock(deviceMeta.deviceId);
         blobManager = new BlobManager(

@@ -1,3 +1,5 @@
+import { withWebLock } from './locks.js';
+
 // Chromium/Android WebView exposes FileSystemFileHandle.move(), which may not
 // be present in all TypeScript DOM library versions.
 interface MovableFileHandle extends FileSystemFileHandle {
@@ -48,40 +50,44 @@ export class OpfsStorage {
     if (pathSegments.length === 0) {
       throw new Error('writeBytesAtomic requires at least a filename segment.');
     }
-    const fileName = pathSegments[pathSegments.length - 1]!;
-    const dirSegments = pathSegments.slice(0, -1);
-    const dir = await this.resolveDir(dirSegments, true);
-    if (!dir) throw new Error('Failed to create OPFS directory path.');
 
-    const tempName = `.${fileName}.${crypto.randomUUID()}.tmp`;
-    const tempHandle = (await dir.getFileHandle(tempName, {
-      create: true,
-    })) as MovableFileHandle;
+    const lockKey = `drive-kv-opfs:${this.namespace}:${pathSegments.join('/')}`;
+    await withWebLock(lockKey, async () => {
+      const fileName = pathSegments[pathSegments.length - 1]!;
+      const dirSegments = pathSegments.slice(0, -1);
+      const dir = await this.resolveDir(dirSegments, true);
+      if (!dir) throw new Error('Failed to create OPFS directory path.');
 
-    try {
-      const chunk = bytes as Uint8Array<ArrayBuffer>;
-      const writable = await tempHandle.createWritable();
-      await writable.write(chunk);
-      await writable.close();
+      const tempName = `.${fileName}.${crypto.randomUUID()}.tmp`;
+      const tempHandle = (await dir.getFileHandle(tempName, {
+        create: true,
+      })) as MovableFileHandle;
 
-      if (typeof tempHandle.move === 'function') {
-        await tempHandle.move(dir, fileName);
-      } else {
-        // Fallback for browsers without FileSystemFileHandle.move()
-        const targetHandle = await dir.getFileHandle(fileName, { create: true });
-        const targetWritable = await targetHandle.createWritable();
-        await targetWritable.write(chunk);
-        await targetWritable.close();
-        await dir.removeEntry(tempName);
-      }
-    } catch (err) {
       try {
-        await dir.removeEntry(tempName);
-      } catch {
-        // Ignore cleanup failure
+        const chunk = bytes as Uint8Array<ArrayBuffer>;
+        const writable = await tempHandle.createWritable();
+        await writable.write(chunk);
+        await writable.close();
+
+        if (typeof tempHandle.move === 'function') {
+          await tempHandle.move(dir, fileName);
+        } else {
+          // Fallback for browsers without FileSystemFileHandle.move()
+          const targetHandle = await dir.getFileHandle(fileName, { create: true });
+          const targetWritable = await targetHandle.createWritable();
+          await targetWritable.write(chunk);
+          await targetWritable.close();
+          await dir.removeEntry(tempName);
+        }
+      } catch (err) {
+        try {
+          await dir.removeEntry(tempName);
+        } catch {
+          // Ignore cleanup failure
+        }
+        throw err;
       }
-      throw err;
-    }
+    });
   }
 
   async writeJsonAtomic(pathSegments: readonly string[], data: unknown): Promise<void> {

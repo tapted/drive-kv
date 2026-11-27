@@ -29,3 +29,10 @@ npm run dev
 ```
 
 Then open [http://localhost:5173](http://localhost:5173).
+
+## Integration Test (Playwright + Real OPFS)
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```

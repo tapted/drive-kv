@@ -76,29 +76,50 @@ export interface StoreRuntime {
 }
 
 let activeRuntime: StoreRuntime | null = null;
+let initInFlight: Promise<StoreRuntime> | null = null;
 
-export async function initAppStore(config: StoredDriveConfig = loadSavedConfig()): Promise<StoreRuntime> {
-  const start = performance.now();
-  const store = createDriveStore({
-    clientId: config.clientId.trim() || 'demo-offline-only.apps.googleusercontent.com',
-    apiKey: config.apiKey.trim() || undefined,
-    appId: config.appId.trim() || undefined,
-    collections: ALL_COLLECTIONS,
-    opfsNamespace: config.opfsNamespace,
-    syncDebounceMs: config.syncDebounceMs,
-    maxBlobCacheBytes: config.maxBlobCacheMb * 1024 * 1024,
-  });
+export async function initAppStore(
+  config: StoredDriveConfig = loadSavedConfig(),
+  options: { force?: boolean } = {},
+): Promise<StoreRuntime> {
+  if (!options.force) {
+    if (activeRuntime) return activeRuntime;
+    if (initInFlight) return initInFlight;
+  }
 
-  await store.init();
-  const hydrationMs = Math.max(0.1, performance.now() - start);
+  const promise = (async () => {
+    const start = performance.now();
+    const store = createDriveStore({
+      clientId: config.clientId.trim() || 'demo-offline-only.apps.googleusercontent.com',
+      apiKey: config.apiKey.trim() || undefined,
+      appId: config.appId.trim() || undefined,
+      collections: ALL_COLLECTIONS,
+      opfsNamespace: config.opfsNamespace,
+      syncDebounceMs: config.syncDebounceMs,
+      maxBlobCacheBytes: config.maxBlobCacheMb * 1024 * 1024,
+    });
 
-  activeRuntime = {
-    store,
-    config,
-    hydrationMs,
-    hasGoogleCredentials: config.clientId.trim().length > 0,
-  };
-  return activeRuntime;
+    await store.init();
+    const hydrationMs = Math.max(0.1, performance.now() - start);
+
+    const runtime: StoreRuntime = {
+      store,
+      config,
+      hydrationMs,
+      hasGoogleCredentials: config.clientId.trim().length > 0,
+    };
+    activeRuntime = runtime;
+    return runtime;
+  })();
+
+  initInFlight = promise;
+  try {
+    return await promise;
+  } finally {
+    if (initInFlight === promise) {
+      initInFlight = null;
+    }
+  }
 }
 
 export function getActiveRuntime(): StoreRuntime {

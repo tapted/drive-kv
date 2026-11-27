@@ -99,7 +99,7 @@ export function App() {
 
   const handleReinit = async (nextConfig: StoredDriveConfig) => {
     saveConfig(nextConfig);
-    const nextRuntime = await initAppStore(nextConfig);
+    const nextRuntime = await initAppStore(nextConfig, { force: true });
     setRuntime(nextRuntime);
   };
 
