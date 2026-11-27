@@ -1,24 +1,8 @@
-import { useSyncExternalStore } from 'react';
-import {
-  createDriveStore,
-  type AuthState,
-  type CollectionDef,
-  type DriveStore,
-  type InferRecord,
-  type SyncReport,
-  type SyncStatus,
-} from 'drive-kv';
-import type { z } from 'zod';
+import { createDriveStore, type DriveStore } from 'drive-kv';
+import type { DriveRuntimeConfig } from 'drive-kv/react/components';
 import { ALL_COLLECTIONS } from './schema';
 
-export interface StoredDriveConfig {
-  clientId: string;
-  apiKey: string;
-  appId: string;
-  opfsNamespace: string;
-  syncDebounceMs: number;
-  maxBlobCacheMb: number;
-}
+export type StoredDriveConfig = DriveRuntimeConfig;
 
 const CONFIG_STORAGE_KEY = 'drive-kv-folio-config-v1';
 
@@ -57,15 +41,6 @@ export function loadSavedConfig(): StoredDriveConfig {
 
 export function saveConfig(config: StoredDriveConfig): void {
   localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
-}
-
-export interface SyncLogEntry {
-  id: string;
-  timestamp: string;
-  scope: string;
-  ok: boolean;
-  report?: SyncReport;
-  error?: string;
 }
 
 export interface StoreRuntime {
@@ -120,40 +95,4 @@ export async function initAppStore(
       initInFlight = null;
     }
   }
-}
-
-export function getActiveRuntime(): StoreRuntime {
-  if (!activeRuntime) {
-    throw new Error('Store runtime not initialized.');
-  }
-  return activeRuntime;
-}
-
-/**
- * React 19 hook binding directly to CollectionHandle's referentially stable
- * `getAll()` + `subscribe()` contract via `useSyncExternalStore`.
- */
-export function useCollection<TDef extends CollectionDef<z.ZodRawShape>>(
-  store: DriveStore,
-  def: TDef,
-): readonly InferRecord<TDef>[] {
-  const handle = store.collection(def);
-  return useSyncExternalStore(
-    (onStoreChange) => handle.subscribe(onStoreChange),
-    () => handle.getAll(),
-  );
-}
-
-export function useAuthState(store: DriveStore): AuthState {
-  return useSyncExternalStore(
-    (onStoreChange) => store.onAuthChange(() => onStoreChange()),
-    () => store.getAuthState(),
-  );
-}
-
-export function useSyncStatus(store: DriveStore): SyncStatus {
-  return useSyncExternalStore(
-    (onStoreChange) => store.onSyncStateChange(() => onStoreChange()),
-    () => store.getSyncStatus(),
-  );
 }

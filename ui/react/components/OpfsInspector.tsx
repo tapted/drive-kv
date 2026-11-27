@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FileArchive, HardDrive, RefreshCw, RotateCcw } from 'lucide-react';
-import { decodeSnapshot, parseHlc, type StoredRecord } from 'drive-kv';
-import { ALL_COLLECTIONS } from '../schema';
+import type { z } from 'zod';
+import {
+  decodeSnapshot,
+  parseHlc,
+  type CollectionDef,
+  type StoredRecord,
+} from '../../../src/index.js';
+import { ArchiveIcon, HardDriveIcon, RefreshIcon, RotateCcwIcon } from './icons.js';
 
 interface OpfsFileEntry {
   path: string;
@@ -18,8 +23,16 @@ interface DecodedCollectionDump {
   records: StoredRecord<Record<string, unknown>>[];
 }
 
-interface OpfsInspectorProps {
-  opfsNamespace: string;
+export interface OpfsInspectorProps {
+  /** Collection definitions to decode from `collections/<name>/head.json.gz`. */
+  collections: readonly CollectionDef<z.ZodRawShape>[];
+  /** OPFS namespace matching `DriveStoreConfig.opfsNamespace`. Defaults to `'drive-kv'`. */
+  opfsNamespace?: string;
+  /** Show a "Reload to Test Cold Start" convenience button. Defaults to `true`. */
+  showReloadButton?: boolean;
+  /** Optional custom formatter for the payload preview column. */
+  renderRecordPreview?: (record: StoredRecord<Record<string, unknown>>) => string;
+  className?: string;
 }
 
 async function walkDirectory(
@@ -27,7 +40,6 @@ async function walkDirectory(
   prefix: string,
   out: OpfsFileEntry[],
 ): Promise<void> {
-  // TypeScript's DOM lib may not type entries() on FileSystemDirectoryHandle in all configs
   const iterable = dir as FileSystemDirectoryHandle & {
     entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
   };
@@ -68,7 +80,24 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(2)} KB`;
 }
 
-export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
+function defaultPreview(rec: StoredRecord<Record<string, unknown>>): string {
+  if (typeof rec.title === 'string') return rec.title;
+  if (typeof rec.name === 'string') return rec.name;
+  return JSON.stringify(rec).slice(0, 90);
+}
+
+/**
+ * Self-contained read-only inspector for a `drive-kv` OPFS namespace.
+ * Displays the live OPFS file tree, gzip compression savings, `device.json` &
+ * `sync-state.json`, and decoded records with `_hlc` timestamps & tombstones.
+ */
+export function OpfsInspector({
+  collections,
+  opfsNamespace = 'drive-kv',
+  showReloadButton = true,
+  renderRecordPreview = defaultPreview,
+  className,
+}: OpfsInspectorProps) {
   const [files, setFiles] = useState<OpfsFileEntry[]>([]);
   const [deviceMeta, setDeviceMeta] = useState<string>('');
   const [syncMeta, setSyncMeta] = useState<string>('');
@@ -99,7 +128,7 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
       );
 
       const nextDumps: DecodedCollectionDump[] = [];
-      for (const def of ALL_COLLECTIONS) {
+      for (const def of collections) {
         const bytes = await readOpfsFile(nsDir, ['collections', def.name, 'head.json.gz']);
         if (!bytes) continue;
         const decoded = await decodeSnapshot<Record<string, unknown>>(def, bytes);
@@ -120,7 +149,7 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
     } finally {
       setLoading(false);
     }
-  }, [opfsNamespace]);
+  }, [collections, opfsNamespace]);
 
   useEffect(() => {
     void inspect();
@@ -131,62 +160,75 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
   const ratio = totalRaw > 0 ? Math.round((1 - totalCompressed / totalRaw) * 100) : 0;
 
   return (
-    <div>
-      <div className="section-header">
+    <div className={`dkv-root ${className ?? ''}`.trim()}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: 16,
+          marginBottom: 18,
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
-          <h1 className="section-title">OPFS &amp; Wire-Format Inspector</h1>
-          <p className="section-desc">
-            Direct read-only view of <span className="mono">opfs://{opfsNamespace}/</span> showing
-            gzipped <span className="mono">head.json.gz</span> snapshots, HLC envelopes, and
-            deletion tombstones.
+          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>
+            OPFS &amp; Wire-Format Inspector
+          </h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--dkv-ink-muted)', fontSize: 13 }}>
+            Read-only view of <span className="dkv-mono">opfs://{opfsNamespace}/</span> showing
+            gzipped <span className="dkv-mono">head.json.gz</span> snapshots, HLC envelopes, and
+            tombstones.
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" className="btn" onClick={() => window.location.reload()}>
-            <RotateCcw size={14} />
-            Reload to Test Cold Start
-          </button>
+          {showReloadButton && (
+            <button type="button" className="dkv-btn" onClick={() => window.location.reload()}>
+              <RotateCcwIcon size={14} />
+              Reload to Test Cold Start
+            </button>
+          )}
           <button
             type="button"
-            className="btn btn-primary"
+            className="dkv-btn dkv-btn-primary"
             onClick={() => void inspect()}
             disabled={loading}
           >
-            <RefreshCw size={14} className={loading ? 'spin' : ''} />
+            <RefreshIcon size={14} className={loading ? 'dkv-spin' : undefined} />
             Refresh OPFS
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="banner-warn" style={{ marginBottom: 16 }}>
+        <div className="dkv-banner dkv-banner-warn" style={{ marginBottom: 16 }}>
           {error}
         </div>
       )}
 
-      <div className="stats-grid">
-        <div className="card stat-card">
-          <div className="stat-label">OPFS Files</div>
-          <div className="stat-value">{files.length}</div>
-          <div className="stat-sub mono">opfs://{opfsNamespace}/</div>
+      <div className="dkv-stats-grid">
+        <div className="dkv-card">
+          <div className="dkv-stat-label">OPFS Files</div>
+          <div className="dkv-stat-value">{files.length}</div>
+          <div className="dkv-stat-sub dkv-mono">opfs://{opfsNamespace}/</div>
         </div>
-        <div className="card stat-card">
-          <div className="stat-label">Gzip Wire Size</div>
-          <div className="stat-value mono">{formatBytes(totalCompressed)}</div>
-          <div className="stat-sub">Raw JSON: {formatBytes(totalRaw)}</div>
+        <div className="dkv-card">
+          <div className="dkv-stat-label">Gzip Wire Size</div>
+          <div className="dkv-stat-value dkv-mono">{formatBytes(totalCompressed)}</div>
+          <div className="dkv-stat-sub">Raw JSON: {formatBytes(totalRaw)}</div>
         </div>
-        <div className="card stat-card">
-          <div className="stat-label">Compression Savings</div>
-          <div className="stat-value" style={{ color: 'var(--emerald)' }}>
+        <div className="dkv-card">
+          <div className="dkv-stat-label">Compression Savings</div>
+          <div className="dkv-stat-value" style={{ color: 'var(--dkv-emerald)' }}>
             {ratio}%
           </div>
-          <div className="stat-sub">Native CompressionStream(&apos;gzip&apos;)</div>
+          <div className="dkv-stat-sub">Native CompressionStream(&apos;gzip&apos;)</div>
         </div>
       </div>
 
-      <div className="lab-split" style={{ marginBottom: 20 }}>
-        <div className="card card-padded">
+      <div className="dkv-split" style={{ marginBottom: 18 }}>
+        <div className="dkv-card">
           <h3
             style={{
               margin: '0 0 10px',
@@ -196,14 +238,14 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
               fontSize: 15,
             }}
           >
-            <HardDrive size={15} />
+            <HardDriveIcon size={15} />
             OPFS Directory Tree
           </h3>
           {files.length === 0 ? (
-            <div style={{ color: 'var(--ink-faint)', fontSize: 13 }}>No files written yet.</div>
+            <div style={{ color: 'var(--dkv-ink-faint)', fontSize: 13 }}>No files written yet.</div>
           ) : (
-            <div className="table-wrap">
-              <table>
+            <div className="dkv-table-wrap">
+              <table className="dkv-table">
                 <thead>
                   <tr>
                     <th>Path</th>
@@ -213,8 +255,8 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
                 <tbody>
                   {files.map((f) => (
                     <tr key={f.path}>
-                      <td className="mono">{f.path}</td>
-                      <td className="mono">{formatBytes(f.sizeBytes)}</td>
+                      <td className="dkv-mono">{f.path}</td>
+                      <td className="dkv-mono">{formatBytes(f.sizeBytes)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -223,27 +265,37 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
           )}
         </div>
 
-        <div className="card card-padded">
+        <div className="dkv-card">
           <h3 style={{ margin: '0 0 10px', fontSize: 15 }}>Metadata Files</h3>
           <div
-            style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 4 }}
+            style={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'var(--dkv-ink-muted)',
+              marginBottom: 4,
+            }}
           >
             meta/device.json
           </div>
-          <pre className="code-block" style={{ marginBottom: 12 }}>
+          <pre className="dkv-code" style={{ marginBottom: 12 }}>
             {deviceMeta}
           </pre>
           <div
-            style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-muted)', marginBottom: 4 }}
+            style={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'var(--dkv-ink-muted)',
+              marginBottom: 4,
+            }}
           >
             meta/sync-state.json
           </div>
-          <pre className="code-block">{syncMeta}</pre>
+          <pre className="dkv-code">{syncMeta}</pre>
         </div>
       </div>
 
       {dumps.map((dump) => (
-        <div key={dump.name} className="card card-padded" style={{ marginBottom: 16 }}>
+        <div key={dump.name} className="dkv-card" style={{ marginBottom: 16 }}>
           <div
             style={{
               display: 'flex',
@@ -256,31 +308,37 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
           >
             <div>
               <h3
-                style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 16 }}
+                style={{
+                  margin: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: 15.5,
+                }}
               >
-                <FileArchive size={16} style={{ color: 'var(--accent)' }} />
+                <ArchiveIcon size={16} style={{ color: 'var(--dkv-accent)' }} />
                 collections/{dump.name}/head.json.gz
               </h3>
               <div
-                className="mono"
-                style={{ fontSize: 11.5, color: 'var(--ink-faint)', marginTop: 2 }}
+                className="dkv-mono"
+                style={{ fontSize: 11.5, color: 'var(--dkv-ink-faint)', marginTop: 2 }}
               >
                 headHlc: {dump.hlc} · schemaRev: {dump.schemaRev} ·{' '}
                 {formatBytes(dump.compressedBytes)} gzip ({formatBytes(dump.rawJsonBytes)} raw)
               </div>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <span className="pill pill-emerald">
+              <span className="dkv-pill dkv-pill-emerald">
                 {dump.records.filter((r) => !r._deleted).length} live
               </span>
-              <span className="pill pill-rose">
+              <span className="dkv-pill dkv-pill-rose">
                 {dump.records.filter((r) => r._deleted).length} tombstones
               </span>
             </div>
           </div>
 
-          <div className="table-wrap">
-            <table>
+          <div className="dkv-table-wrap">
+            <table className="dkv-table">
               <thead>
                 <tr>
                   <th>Record ID</th>
@@ -293,26 +351,26 @@ export function OpfsInspector({ opfsNamespace }: OpfsInspectorProps) {
                 {dump.records.map((rec) => {
                   const parsed = parseHlc(rec._hlc);
                   return (
-                    <tr key={rec.id} className={rec._deleted ? 'tombstone-row' : undefined}>
-                      <td className="mono" style={{ fontWeight: 600 }}>
+                    <tr key={rec.id} className={rec._deleted ? 'dkv-tombstone-row' : undefined}>
+                      <td className="dkv-mono" style={{ fontWeight: 600 }}>
                         {rec.id}
                       </td>
                       <td>
                         {rec._deleted ? (
-                          <span className="pill pill-rose">TOMBSTONE</span>
+                          <span className="dkv-pill dkv-pill-rose">TOMBSTONE</span>
                         ) : (
-                          <span className="pill pill-emerald">LIVE</span>
+                          <span className="dkv-pill dkv-pill-emerald">LIVE</span>
                         )}
                       </td>
-                      <td className="mono" style={{ fontSize: 11.5 }}>
+                      <td className="dkv-mono" style={{ fontSize: 11.5 }}>
                         <div>{rec._hlc}</div>
-                        <div style={{ color: 'var(--ink-faint)' }}>
+                        <div style={{ color: 'var(--dkv-ink-faint)' }}>
                           {new Date(parsed.wallMs).toISOString()} · c={parsed.counter} ·{' '}
                           {parsed.deviceId}
                         </div>
                       </td>
-                      <td className="mono" style={{ fontSize: 11.5, maxWidth: 360 }}>
-                        {String(rec.title ?? JSON.stringify(rec).slice(0, 90))}
+                      <td className="dkv-mono" style={{ fontSize: 11.5, maxWidth: 360 }}>
+                        {renderRecordPreview(rec)}
                       </td>
                     </tr>
                   );

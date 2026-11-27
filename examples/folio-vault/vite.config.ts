@@ -10,6 +10,10 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      'drive-kv/react/styles.css': path.resolve(repoRoot, 'ui/react/styles.css'),
+      'drive-kv/react/hooks': path.resolve(repoRoot, 'ui/react/hooks/index.ts'),
+      'drive-kv/react/components': path.resolve(repoRoot, 'ui/react/components/index.ts'),
+      'drive-kv/react': path.resolve(repoRoot, 'ui/react/index.ts'),
       'drive-kv': path.resolve(repoRoot, 'src/index.ts'),
     },
   },

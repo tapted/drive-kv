@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { DriveSyncDrawer } from './components/DriveSyncDrawer';
-import { OpfsInspector } from './components/OpfsInspector';
+import { DriveSyncDrawer, OpfsInspector, type DriveSyncLogEntry } from 'drive-kv/react/components';
 import { SyncLab } from './components/SyncLab';
 import { TopBar, type ActiveTab } from './components/TopBar';
 import { VaultView } from './components/VaultView';
+import { ALL_COLLECTIONS } from './schema';
 import {
   initAppStore,
   loadSavedConfig,
   saveConfig,
-  useAuthState,
-  useSyncStatus,
   type StoredDriveConfig,
   type StoreRuntime,
-  type SyncLogEntry,
 } from './store';
 
 function AppShell({
@@ -25,32 +22,15 @@ function AppShell({
 }) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('vault');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
-  const [syncLogs, setSyncLogs] = useState<SyncLogEntry[]>([]);
-
-  const authState = useAuthState(runtime.store);
-  const syncStatus = useSyncStatus(runtime.store);
-
-  useEffect(() => {
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
+  const [syncLogs, setSyncLogs] = useState<DriveSyncLogEntry[]>([]);
 
   return (
     <div className="app-shell">
       <TopBar
+        store={runtime.store}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         hydrationMs={runtime.hydrationMs}
-        authState={authState}
-        syncStatus={syncStatus}
-        isOnline={isOnline}
         onOpenSyncDrawer={() => setDrawerOpen(true)}
       />
 
@@ -62,7 +42,12 @@ function AppShell({
             onOpenSyncDrawer={() => setDrawerOpen(true)}
           />
         )}
-        {activeTab === 'opfs' && <OpfsInspector opfsNamespace={runtime.config.opfsNamespace} />}
+        {activeTab === 'opfs' && (
+          <OpfsInspector
+            collections={ALL_COLLECTIONS}
+            opfsNamespace={runtime.config.opfsNamespace}
+          />
+        )}
         {activeTab === 'lab' && <SyncLab />}
       </main>
 
@@ -70,10 +55,12 @@ function AppShell({
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         store={runtime.store}
+        collections={ALL_COLLECTIONS}
         config={runtime.config}
         onSaveConfig={onReinit}
         syncLogs={syncLogs}
-        onRecordSyncLog={(entry) => setSyncLogs((prev) => [entry, ...prev].slice(0, 15))}
+        onSyncLog={(entry) => setSyncLogs((prev) => [entry, ...prev].slice(0, 15))}
+        showSetupGuide
       />
     </div>
   );

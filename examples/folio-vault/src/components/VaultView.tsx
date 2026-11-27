@@ -1,12 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
-  ExternalLink,
-  Eye,
   FileText,
   FolderOpen,
   Layers,
-  Paperclip,
   Pin,
   Plus,
   Search,
@@ -14,10 +11,11 @@ import {
   Star,
   StickyNote,
   Trash2,
-  Upload,
   X,
 } from 'lucide-react';
 import type { DriveStore, FileRef } from 'drive-kv';
+import { FileAttachmentPicker, FileRefBadge } from 'drive-kv/react/components';
+import { useCollection } from 'drive-kv/react/hooks';
 import {
   buildSeedLibraryOps,
   buildSeedNoteOps,
@@ -26,7 +24,6 @@ import {
   type LibraryItem,
   type ResearchNote,
 } from '../schema';
-import { useAuthState, useCollection } from '../store';
 
 interface VaultViewProps {
   store: DriveStore;
@@ -36,16 +33,9 @@ interface VaultViewProps {
 
 const STATUS_CYCLE: readonly LibraryItem['status'][] = ['inbox', 'reading', 'finished'];
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
 export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: VaultViewProps) {
   const items = useCollection(store, LibraryItems);
   const notes = useCollection(store, ResearchNotes);
-  const auth = useAuthState(store);
 
   const libraryHandle = store.collection(LibraryItems);
   const notesHandle = store.collection(ResearchNotes);
@@ -59,11 +49,6 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
   const [showItemModal, setShowItemModal] = useState(false);
   const [editingItem, setEditingItem] = useState<LibraryItem | null>(null);
   const [showNoteModal, setShowNoteModal] = useState(false);
-  const [previewFile, setPreviewFile] = useState<{
-    title: string;
-    url: string;
-    mimeType: string;
-  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Item Form State
@@ -75,7 +60,6 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
   const [tagsInput, setTagsInput] = useState('');
   const [summary, setSummary] = useState('');
   const [attachment, setAttachment] = useState<FileRef | undefined>(undefined);
-  const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Note Form State
@@ -139,7 +123,6 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
     setTagsInput('');
     setSummary('');
     setAttachment(undefined);
-    setUploadPct(null);
     setFormError(null);
     setShowItemModal(true);
   };
@@ -154,7 +137,6 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
     setTagsInput(item.tags.join(', '));
     setSummary(item.summary);
     setAttachment(item.attachment);
-    setUploadPct(null);
     setFormError(null);
     setShowItemModal(true);
   };
@@ -210,60 +192,6 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
       setShowItemModal(false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const handleUploadOwnedBlob = async (file: File) => {
-    setFormError(null);
-    if (auth.status !== 'ready') {
-      setFormError(
-        'Sign in to Google Drive first (via the "Drive Sync" drawer) to upload owned blobs to appDataFolder.',
-      );
-      return;
-    }
-    try {
-      setUploadPct(0);
-      const ref = await store.attachOwnedBlob('library', file, (pct) => setUploadPct(pct));
-      setAttachment(ref);
-      setUploadPct(null);
-      notify(`Uploaded owned blob "${ref.name}" to Drive appDataFolder + OPFS LRU cache`);
-    } catch (err) {
-      setUploadPct(null);
-      setFormError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const handlePickExternalFile = async () => {
-    setFormError(null);
-    try {
-      const ref = await store.pickExternalFile({
-        mimeTypes: ['application/pdf', 'image/png', 'image/jpeg', 'text/plain'],
-        title: 'Link a PDF or Document from Google Drive',
-      });
-      if (ref) {
-        setAttachment(ref);
-        notify(`Linked external Drive file "${ref.name}" via drive.file Picker`);
-      }
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const handlePreviewAttachment = async (item: LibraryItem) => {
-    if (!item.attachment) return;
-    try {
-      if (item.attachment.source === 'external') {
-        await store.openFileInNewTab(item.attachment);
-        return;
-      }
-      const url = await store.getBlobUrl(item.attachment);
-      setPreviewFile({
-        title: item.attachment.name,
-        url,
-        mimeType: item.attachment.mimeType,
-      });
-    } catch (err) {
-      notify(`Attachment preview failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -580,56 +508,12 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                     )}
 
                     {item.attachment && (
-                      <div className="attachment-chip">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                          <Paperclip size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                          <div style={{ minWidth: 0 }}>
-                            <div
-                              style={{
-                                fontWeight: 500,
-                                fontSize: 13,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {item.attachment.name}
-                            </div>
-                            <div
-                              className="mono"
-                              style={{ fontSize: 11, color: 'var(--ink-faint)' }}
-                            >
-                              {item.attachment.source === 'appdata'
-                                ? `appDataFolder · ${formatBytes(item.attachment.sizeBytes)}${
-                                    item.attachment.sha256
-                                      ? ` · sha256:${item.attachment.sha256.slice(0, 8)}…`
-                                      : ''
-                                  }`
-                                : `external (drive.file) · ${item.attachment.mimeType}`}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          {item.attachment.source === 'appdata' && (
-                            <button
-                              type="button"
-                              className="btn btn-sm"
-                              onClick={() => void handlePreviewAttachment(item)}
-                            >
-                              <Eye size={13} />
-                              Preview
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            onClick={() => void store.openFileInNewTab(item.attachment!)}
-                          >
-                            <ExternalLink size={13} />
-                            Open
-                          </button>
-                        </div>
+                      <div style={{ marginTop: 10 }}>
+                        <FileRefBadge
+                          store={store}
+                          fileRef={item.attachment}
+                          onError={(msg) => notify(`Attachment preview failed: ${msg}`)}
+                        />
                       </div>
                     )}
 
@@ -916,82 +800,25 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
               </div>
 
               {/* Dual Attachment Workflow */}
-              <div className="card card-padded" style={{ background: 'var(--bg)' }}>
-                <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
-                  Large Attachment (<span className="mono">FileRefSchema</span>)
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 10 }}>
-                  Attach an owned binary to Drive <span className="mono">appDataFolder</span>{' '}
-                  (resumable upload + OPFS LRU cache) or link an existing user file via Google
-                  Picker (<span className="mono">drive.file</span>).
-                </div>
-
-                {attachment ? (
-                  <div className="attachment-chip" style={{ marginTop: 0 }}>
-                    <div>
-                      <div style={{ fontWeight: 500 }}>{attachment.name}</div>
-                      <div className="mono" style={{ fontSize: 11, color: 'var(--ink-faint)' }}>
-                        source: {attachment.source} · {attachment.mimeType}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-danger"
-                      onClick={() => setAttachment(undefined)}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
-                      <Upload size={13} />
-                      Upload Owned Blob
-                      <input
-                        type="file"
-                        hidden
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void handleUploadOwnedBlob(file);
-                        }}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => void handlePickExternalFile()}
-                    >
-                      <FolderOpen size={13} />
-                      Pick from Google Drive
-                    </button>
-                  </div>
-                )}
-
-                {uploadPct !== null && (
-                  <div style={{ marginTop: 10 }}>
-                    <div className="mono" style={{ fontSize: 11, marginBottom: 4 }}>
-                      Resumable upload: {uploadPct}%
-                    </div>
-                    <div
-                      style={{
-                        height: 6,
-                        borderRadius: 99,
-                        background: 'var(--border)',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: `${uploadPct}%`,
-                          height: '100%',
-                          background: 'var(--accent)',
-                          transition: 'width 0.15s ease',
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
+              <FileAttachmentPicker
+                store={store}
+                collection="library"
+                value={attachment}
+                onChange={(next) => {
+                  setAttachment(next);
+                  if (next) {
+                    notify(
+                      next.source === 'appdata'
+                        ? `Uploaded owned blob "${next.name}" to Drive appDataFolder + OPFS LRU cache`
+                        : `Linked external Drive file "${next.name}" via drive.file Picker`,
+                    );
+                  }
+                }}
+                pickerOptions={{
+                  mimeTypes: ['application/pdf', 'image/png', 'image/jpeg', 'text/plain'],
+                  title: 'Link a PDF or Document from Google Drive',
+                }}
+              />
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
                 <button type="button" className="btn" onClick={() => setShowItemModal(false)}>
@@ -1102,49 +929,6 @@ export function VaultView({ store, hasGoogleCredentials, onOpenSyncDrawer }: Vau
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Inline Blob Preview Modal */}
-      {previewFile && (
-        <div className="overlay" onClick={() => setPreviewFile(null)}>
-          <div className="modal" style={{ maxWidth: 820 }} onClick={(e) => e.stopPropagation()}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 12,
-              }}
-            >
-              <h3 style={{ margin: 0 }}>{previewFile.title}</h3>
-              <button
-                type="button"
-                className="btn btn-icon btn-ghost"
-                onClick={() => setPreviewFile(null)}
-              >
-                <X size={16} />
-              </button>
-            </div>
-            {previewFile.mimeType.startsWith('image/') ? (
-              <img
-                src={previewFile.url}
-                alt={previewFile.title}
-                style={{ maxWidth: '100%', borderRadius: 8 }}
-              />
-            ) : (
-              <iframe
-                src={previewFile.url}
-                title={previewFile.title}
-                style={{
-                  width: '100%',
-                  height: '65vh',
-                  border: '1px solid var(--border)',
-                  borderRadius: 8,
-                }}
-              />
-            )}
           </div>
         </div>
       )}

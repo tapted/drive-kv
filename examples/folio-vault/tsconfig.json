@@ -16,8 +16,11 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "paths": {
-      "drive-kv": ["../../src/index.ts"]
+      "drive-kv": ["../../src/index.ts"],
+      "drive-kv/react": ["../../ui/react/index.ts"],
+      "drive-kv/react/hooks": ["../../ui/react/hooks/index.ts"],
+      "drive-kv/react/components": ["../../ui/react/components/index.ts"]
     }
   },
-  "include": ["src", "../../src"]
+  "include": ["src", "../../src", "../../ui/react"]
 }

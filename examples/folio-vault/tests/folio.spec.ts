@@ -10,7 +10,7 @@ test.describe('Folio Vault (drive-kv integration)', () => {
     // 1. Cold start under React StrictMode (must not hit OPFS lock race on device.json)
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Offline-First Research Vault' })).toBeVisible();
-    await expect(page.locator('.pill-accent')).toContainText('OPFS');
+    await expect(page.locator('.dkv-pill-accent')).toContainText('OPFS');
     expect(pageErrors).toEqual([]);
 
     // 2. Seed sample library & notes atomically via collection.batch()
@@ -43,7 +43,7 @@ test.describe('Folio Vault (drive-kv integration)', () => {
       page.getByRole('cell', { name: 'collections/library/head.json.gz' }),
     ).toBeVisible();
     await expect(page.getByRole('cell', { name: 'collections/notes/head.json.gz' })).toBeVisible();
-    await expect(page.locator('tr.tombstone-row', { hasText: 'book-dune-1965' })).toBeVisible();
+    await expect(page.locator('tr.dkv-tombstone-row', { hasText: 'book-dune-1965' })).toBeVisible();
 
     // 6. Run the Sync & Schema Evolution Lab
     await page.getByRole('button', { name: 'Sync & Schema Lab' }).click();

@@ -63,3 +63,10 @@ await books.put('dune-1965', { title: 'Dune', author: 'Frank Herbert', tags: ['s
 1. **Adding fields:** Always provide `.default(...)` or `.optional()`.
 2. **Nested objects:** Define with standard `z.object({ ... })`—`defineCollection` automatically applies deep `.passthrough()` recursively across nested objects and arrays.
 3. **Removing fields:** Stop reading them in app code or mark `.optional()`; never reuse an old field name with an incompatible type.
+
+## Optional UI Integrations
+
+The core library (`src/`) is 100% framework-agnostic. Optional, zero-dependency framework adapters live under `ui/<framework>/`:
+
+- **React (`drive-kv/react`):** See [`ui/react/README.md`](./ui/react/README.md) for `useCollection`, `useAuthState`, `useSyncStatus`, `<SyncStatusBadge />`, `<DriveSyncPanel />`, `<DriveSyncDrawer />`, `<OpfsInspector />`, and `<FileAttachmentPicker />`.
+- **Interactive Demo:** See [`examples/folio-vault`](./examples/folio-vault/README.md) for a full React 19 + Vite PWA consuming `drive-kv` and `drive-kv/react`.

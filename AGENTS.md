@@ -15,16 +15,19 @@
 - `src/storage/locks.ts` — `withWebLock` (`navigator.locks.request` wrapper with fallback).
 - `src/drive/auth.ts`, `src/drive/client.ts`, `src/drive/picker.ts` — GIS OAuth2 token client, Drive REST v3 `appDataFolder` client (multipart + resumable uploads), and Google Picker helper.
 - `src/blobs/manager.ts` — `BlobManager` (resumable upload, bounded OPFS LRU cache, `getBlobUrl`, `openFileInNewTab`, orphan GC).
-- `examples/folio-vault/` — Reference React 19 + Vite + TypeScript demo PWA exercising every API, plus a Playwright real-browser integration test.
+- `ui/react/` — Optional, zero-dependency React bindings (`drive-kv/react`, `drive-kv/react/hooks`, `drive-kv/react/components`, `drive-kv/react/styles.css`): `useCollection`, `useAuthState`, `useSyncStatus`, `SyncStatusBadge`, `DriveSyncPanel`, `DriveSyncDrawer`, `OpfsInspector`, `FileAttachmentPicker`, `FileRefBadge`. See `ui/react/README.md`.
+- `examples/folio-vault/` — Reference React 19 + Vite + TypeScript demo PWA exercising `drive-kv` and `drive-kv/react`, plus a Playwright real-browser integration test.
 
 ## Commands
 
 Run from repo root (`c:\Users\tapte\dev\drive-kv`):
 
 ```bash
-npm run typecheck        # Typecheck library (tsc --noEmit)
-npm run build            # Emit dist/ (.js + .d.ts)
-npm run format           # Format entire repo (library + examples) with Prettier
+npm run typecheck        # Typecheck core library + ui/react
+npm run typecheck:core   # Typecheck framework-agnostic src/ only
+npm run typecheck:react  # Typecheck ui/react/ only (tsconfig.react.json)
+npm run build            # Emit dist/ (.js + .d.ts) for core src/
+npm run format           # Format entire repo (library + ui + examples) with Prettier
 npm run format:check     # Verify Prettier formatting
 ```
 

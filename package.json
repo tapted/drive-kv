@@ -10,18 +10,43 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts",
       "default": "./src/index.ts"
-    }
+    },
+    "./react": {
+      "types": "./ui/react/index.ts",
+      "import": "./ui/react/index.ts",
+      "default": "./ui/react/index.ts"
+    },
+    "./react/hooks": {
+      "types": "./ui/react/hooks/index.ts",
+      "import": "./ui/react/hooks/index.ts",
+      "default": "./ui/react/hooks/index.ts"
+    },
+    "./react/components": {
+      "types": "./ui/react/components/index.ts",
+      "import": "./ui/react/components/index.ts",
+      "default": "./ui/react/components/index.ts"
+    },
+    "./react/styles.css": "./ui/react/styles.css"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.react.json --noEmit",
+    "typecheck:core": "tsc --noEmit",
+    "typecheck:react": "tsc -p tsconfig.react.json --noEmit",
     "build": "tsc",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
     "zod": "^4.6.7"
   },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@types/react": "^19.1.2",
     "prettier": "^3.5.3",
     "typescript": "^7.0.0",
     "zod": "^4.6.7"
