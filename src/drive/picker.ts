@@ -1,5 +1,4 @@
-import type { FileRef } from '../types';
-import type { DriveAuthManager } from './auth';
+import type { DriveAuthProvider, FileRef } from '../types';
 
 const GAPI_SCRIPT_URL = 'https://apis.google.com/js/api.js';
 
@@ -92,7 +91,7 @@ function ensurePickerLoaded(): Promise<void> {
  */
 export class GooglePickerHelper {
   constructor(
-    private readonly auth: DriveAuthManager,
+    private readonly auth: DriveAuthProvider,
     private readonly apiKey?: string,
     private readonly appId?: string,
   ) {}

@@ -64,6 +64,17 @@ export interface AuthState {
   email?: string;
 }
 
+export interface DriveAuthProvider {
+  getState(): AuthState;
+  subscribe(listener: (state: AuthState) => void): () => void;
+  signIn(): Promise<void>;
+  signOut(): Promise<void>;
+  getValidToken(options?: {
+    interactive?: boolean;
+    allowSilentRefresh?: boolean;
+  }): Promise<string>;
+}
+
 export interface SyncStatus {
   state: 'idle' | 'syncing' | 'error';
   lastSyncedAt?: string;
@@ -90,6 +101,8 @@ export interface DriveStoreConfig {
   apiKey?: string;
   /** Google Cloud numeric Project Number (recommended for Google Picker `setAppId`). */
   appId?: string;
+  /** Optional custom auth provider (e.g. Cloudflare Worker OAuth2 refresh-token endpoint). */
+  authProvider?: DriveAuthProvider;
   /** Collections managed by this store instance. */
   collections: readonly CollectionDef<z.ZodRawShape>[];
   /** OPFS root directory name. Defaults to `'drive-kv'`. */

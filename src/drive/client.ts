@@ -1,4 +1,4 @@
-import type { DriveAuthManager } from './auth';
+import type { DriveAuthProvider } from '../types';
 
 const DRIVE_API_BASE = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD_BASE = 'https://www.googleapis.com/upload/drive/v3';
@@ -34,7 +34,7 @@ export class DriveApiError extends Error {
  * - Chunked `resumable` uploads for multi-MB PDF blobs
  */
 export class DriveApiClient {
-  constructor(private readonly auth: DriveAuthManager) {}
+  constructor(private readonly auth: DriveAuthProvider) {}
 
   private async authorizedFetch(url: string, init: RequestInit = {}): Promise<Response> {
     const token = await this.auth.getValidToken({ interactive: false, allowSilentRefresh: true });

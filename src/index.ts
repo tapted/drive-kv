@@ -38,7 +38,7 @@ const DEVICE_META_PATH = ['meta', 'device.json'] as const;
  */
 export function createDriveStore(config: DriveStoreConfig): DriveStore {
   const opfs = new OpfsStorage(config.opfsNamespace ?? 'drive-kv');
-  const auth = new DriveAuthManager(config.clientId);
+  const auth = config.authProvider ?? new DriveAuthManager(config.clientId);
   const drive = new DriveApiClient(auth);
   const picker = new GooglePickerHelper(auth, config.apiKey, config.appId);
 
