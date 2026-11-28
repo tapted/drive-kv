@@ -29,6 +29,7 @@ export const FileRefSchema = z.discriminatedUnion('source', [
     name: z.string().min(1),
     mimeType: z.string().min(1),
     webViewLink: z.string().url(),
+    parentId: z.string().optional(),
   }),
 ]);
 

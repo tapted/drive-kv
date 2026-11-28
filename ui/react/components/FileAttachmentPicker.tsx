@@ -153,8 +153,8 @@ export interface FileAttachmentPickerProps {
   allowExternalPicker?: boolean;
   /** Optional `accept` attribute for the file input (e.g. `'.pdf,image/*'`). */
   accept?: string;
-  /** Optional Google Picker filter & title options. */
-  pickerOptions?: { mimeTypes?: string[]; title?: string };
+  /** Optional Google Picker filter, title, and starting folder options. */
+  pickerOptions?: { mimeTypes?: string[]; title?: string; parentFolderId?: string };
   /** Called if upload or Picker fails. */
   onError?: (message: string) => void;
   className?: string;

@@ -6,16 +6,21 @@ declare global {
   interface GoogleNamespace {
     picker?: {
       Action: { PICKED: string; CANCEL: string };
-      ViewId: { DOCS: string };
+      ViewId: { DOCS: string; RECENTLY_PICKED?: string };
+      DocsViewMode?: { LIST: string; GRID: string };
       Feature: { NAV_HIDDEN: string };
       DocsView: new (viewId?: string) => {
         setMimeTypes(mimeTypes: string): unknown;
         setIncludeFolders(include: boolean): unknown;
+        setParent?(parentId: string): unknown;
+        setMode?(mode: string): unknown;
+        setLabel?(label: string): unknown;
       };
       PickerBuilder: new () => {
         setAppId(appId: string): unknown;
         setOAuthToken(token: string): unknown;
         setDeveloperKey(key: string): unknown;
+        setOrigin?(origin: string): unknown;
         setTitle(title: string): unknown;
         addView(view: unknown): unknown;
         setCallback(cb: (data: PickerCallbackData) => void): unknown;
@@ -37,6 +42,7 @@ interface PickerDocument {
   name: string;
   mimeType: string;
   url?: string;
+  parentId?: string;
 }
 
 interface PickerCallbackData {
@@ -96,7 +102,9 @@ export class GooglePickerHelper {
     private readonly appId?: string,
   ) {}
 
-  async pickFile(options: { mimeTypes?: string[]; title?: string } = {}): Promise<FileRef | null> {
+  async pickFile(
+    options: { mimeTypes?: string[]; title?: string; parentFolderId?: string } = {},
+  ): Promise<FileRef | null> {
     if (!this.apiKey) {
       throw new Error('Google Picker requires `apiKey` to be configured on DriveStoreConfig.');
     }
@@ -110,22 +118,41 @@ export class GooglePickerHelper {
     }
 
     return new Promise<FileRef | null>((resolve) => {
-      const view = new pickerNs.DocsView(pickerNs.ViewId.DOCS);
-      view.setIncludeFolders(true);
-      if (options.mimeTypes && options.mimeTypes.length > 0) {
-        view.setMimeTypes(options.mimeTypes.join(','));
-      }
+      const configureView = (parentId?: string, label?: string) => {
+        const view = new pickerNs.DocsView(pickerNs.ViewId.DOCS);
+        view.setIncludeFolders(true);
+        if (pickerNs.DocsViewMode?.LIST && view.setMode) {
+          view.setMode(pickerNs.DocsViewMode.LIST);
+        }
+        if (parentId && view.setParent) {
+          view.setParent(parentId);
+        }
+        if (label && view.setLabel) {
+          view.setLabel(label);
+        }
+        if (options.mimeTypes && options.mimeTypes.length > 0) {
+          view.setMimeTypes(options.mimeTypes.join(','));
+        }
+        return view;
+      };
 
       const builder = new pickerNs.PickerBuilder();
       builder.setOAuthToken(token);
       builder.setDeveloperKey(this.apiKey!);
+      if (builder.setOrigin && typeof window !== 'undefined') {
+        builder.setOrigin(window.location.origin);
+      }
       if (this.appId) {
         builder.setAppId(this.appId);
       }
       if (options.title) {
         builder.setTitle(options.title);
       }
-      builder.addView(view);
+      if (options.parentFolderId) {
+        builder.addView(configureView(options.parentFolderId, 'Last Folder'));
+      }
+      builder.addView(configureView('root', 'My Drive'));
+      builder.addView(configureView(undefined, 'All / Recent'));
       builder.setCallback((data: PickerCallbackData) => {
         if (data.action === pickerNs.Action.CANCEL) {
           resolve(null);
@@ -140,6 +167,7 @@ export class GooglePickerHelper {
             mimeType: doc.mimeType,
             webViewLink:
               doc.url ?? `https://drive.google.com/file/d/${encodeURIComponent(doc.id)}/view`,
+            parentId: doc.parentId,
           });
         }
       });

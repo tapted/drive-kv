@@ -115,5 +115,7 @@ export function createDriveStore(config: DriveStoreConfig): DriveStore {
     openFileInNewTab: (ref) => ensureInitialized().blobs.openFileInNewTab(ref),
 
     getBlobUrl: (ref) => ensureInitialized().blobs.getBlobUrl(ref),
+
+    getBlobBytes: (ref) => ensureInitialized().blobs.getBlobBytes(ref),
   };
 }

@@ -79,7 +79,7 @@ export class BlobManager {
     };
   }
 
-  async getBlobBytes(ref: Extract<FileRef, { source: 'appdata' }>): Promise<Uint8Array> {
+  async getBlobBytes(ref: FileRef): Promise<Uint8Array> {
     const cached = await this.getCachedBytes(ref.fileId);
     if (cached) {
       return cached;

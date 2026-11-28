@@ -35,6 +35,7 @@ export type FileRef =
       name: string;
       mimeType: string;
       webViewLink: string;
+      parentId?: string;
     };
 
 export interface CollectionDef<TShape extends z.ZodRawShape = z.ZodRawShape> {
@@ -162,7 +163,12 @@ export interface DriveStore {
     file: File,
     onProgress?: (pct: number) => void,
   ): Promise<FileRef>;
-  pickExternalFile(options?: { mimeTypes?: string[]; title?: string }): Promise<FileRef | null>;
+  pickExternalFile(options?: {
+    mimeTypes?: string[];
+    title?: string;
+    parentFolderId?: string;
+  }): Promise<FileRef | null>;
   openFileInNewTab(ref: FileRef): Promise<void>;
   getBlobUrl(ref: FileRef): Promise<string>;
+  getBlobBytes(ref: FileRef): Promise<Uint8Array>;
 }
