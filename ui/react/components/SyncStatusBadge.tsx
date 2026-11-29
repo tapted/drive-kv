@@ -62,17 +62,22 @@ export function SyncStatusBadge({
       {typeof hydrationMs === 'number' && (
         <span
           className="dkv-pill dkv-pill-accent dkv-mono"
-          title="Measured store.init() OPFS cold-start hydration time"
+          title={`OPFS hydrated in ${hydrationMs.toFixed(1)}ms`}
+          aria-label={`OPFS ${hydrationMs.toFixed(1)}ms`}
         >
           <ZapIcon size={12} />
-          OPFS {hydrationMs.toFixed(1)}ms
+          <span className="dkv-status-label">OPFS {hydrationMs.toFixed(1)}ms</span>
         </span>
       )}
 
       {showOnlineStatus && (
-        <span className={`dkv-pill ${isOnline ? 'dkv-pill-emerald' : 'dkv-pill-amber'}`}>
+        <span
+          className={`dkv-pill ${isOnline ? 'dkv-pill-emerald' : 'dkv-pill-amber'}`}
+          title={isOnline ? 'Online' : 'Offline'}
+          aria-label={isOnline ? 'Online' : 'Offline'}
+        >
           {isOnline ? <WifiIcon size={12} /> : <WifiOffIcon size={12} />}
-          {isOnline ? 'Online' : 'Offline'}
+          <span className="dkv-status-label">{isOnline ? 'Online' : 'Offline'}</span>
         </span>
       )}
 
@@ -80,6 +85,8 @@ export function SyncStatusBadge({
         type="button"
         className={`dkv-btn dkv-btn-sm ${authState.status === 'ready' ? 'dkv-btn-primary' : ''}`}
         onClick={onClick}
+        title={label}
+        aria-label={label}
       >
         {syncStatus.state === 'syncing' ? (
           <LoaderIcon size={14} />
@@ -88,7 +95,7 @@ export function SyncStatusBadge({
         ) : (
           <CloudOffIcon size={14} />
         )}
-        {label}
+        <span className="dkv-status-label">{label}</span>
       </button>
     </div>
   );

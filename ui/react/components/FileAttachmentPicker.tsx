@@ -50,6 +50,7 @@ export function FileRefBadge({ store, fileRef, onError, className }: FileRefBadg
           <PaperclipIcon size={14} style={{ color: 'var(--dkv-accent)', flexShrink: 0 }} />
           <div style={{ minWidth: 0 }}>
             <div
+              title={fileRef.name}
               style={{
                 fontWeight: 500,
                 fontSize: 13,
@@ -60,7 +61,16 @@ export function FileRefBadge({ store, fileRef, onError, className }: FileRefBadg
             >
               {fileRef.name}
             </div>
-            <div className="dkv-mono" style={{ fontSize: 11, color: 'var(--dkv-ink-faint)' }}>
+            <div
+              className="dkv-mono"
+              style={{
+                fontSize: 11,
+                color: 'var(--dkv-ink-faint)',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
               {fileRef.source === 'appdata'
                 ? `appDataFolder · ${formatBytes(fileRef.sizeBytes)}${
                     fileRef.sha256 ? ` · sha256:${fileRef.sha256.slice(0, 8)}…` : ''
@@ -70,7 +80,7 @@ export function FileRefBadge({ store, fileRef, onError, className }: FileRefBadg
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 6 }}>
+        <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
           {fileRef.source === 'appdata' && (
             <button
               type="button"

@@ -112,6 +112,18 @@
   color: var(--dkv-rose);
 }
 
+@media (max-width: 640px) {
+  .dkv-status-bar .dkv-status-label {
+    display: none;
+  }
+
+  .dkv-status-bar .dkv-pill,
+  .dkv-status-bar .dkv-btn {
+    padding: 6px;
+    gap: 0;
+  }
+}
+
 /* Buttons */
 .dkv-btn {
   display: inline-flex;
